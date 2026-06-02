@@ -1,0 +1,194 @@
+import SwiftUI
+import SwiftData
+
+struct CompletionView: View {
+    let recipe: RecipeDTO
+    let onDone: () -> Void
+
+    @Environment(AppEnvironment.self) private var env
+    @Environment(\.modelContext) private var context
+    @Query private var existingRecipes: [Recipe]
+    @State private var saved = false
+    @State private var heroImageData: Data?
+    @State private var heroLoading = false
+    @State private var heroError: String?
+
+    private var existingModel: Recipe? {
+        existingRecipes.first(where: { $0.id == recipe.id })
+    }
+    private var isFavorited: Bool {
+        saved || existingModel?.isSaved == true
+    }
+
+    var body: some View {
+        ZStack {
+            AppColor.background.ignoresSafeArea()
+
+            // Radial glow
+            RadialGradient(
+                colors: [Color(hex: "D9663F").opacity(0.18), Color(hex: "D9663F").opacity(0)],
+                center: .top,
+                startRadius: 0,
+                endRadius: 190
+            )
+            .frame(width: 380, height: 380)
+            .offset(y: -40)
+            .allowsHitTesting(false)
+
+            // Confetti
+            ConfettiView()
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Header
+                VStack(spacing: 10) {
+                    MicroLabel(text: "Dish complete")
+                    Text("You made \(Text(recipe.name).foregroundStyle(AppColor.accent))")
+                        .font(AppFont.display(34, weight: .bold))
+                        .foregroundStyle(AppColor.textPrimary)
+                        .kerning(-1)
+                        .multilineTextAlignment(.center)
+                    Text("That looked beautiful. Save it for next time, or share what you cooked.")
+                        .font(AppFont.text(15, weight: .regular))
+                        .foregroundStyle(AppColor.textMuted)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .padding(.top, 4)
+                }
+                .padding(.top, 80)
+                .padding(.horizontal, 24)
+
+                Spacer(minLength: 0)
+
+                heroView
+                    .padding(.bottom, 40)
+
+                Spacer(minLength: 0)
+
+                actions
+                    .padding(.horizontal, AppSpacing.edge)
+                    .padding(.bottom, 50)
+            }
+        }
+        .preferredColorScheme(nil)
+        .task { await generateHeroIfNeeded() }
+        // If the back-write from HomeView lands while we're rendering (or even mid-generate),
+        // pick it up reactively instead of waiting for a fresh fetch.
+        .onChange(of: existingModel?.heroImageData) { _, newData in
+            if heroImageData == nil, let data = newData {
+                heroImageData = data
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var heroView: some View {
+        if let data = heroImageData, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 240, height: 240)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(Color.black.opacity(0.06), lineWidth: 1))
+                .shadow(color: Color(hex: "B85838").opacity(0.3), radius: 30, y: 20)
+                .accessibilityLabel("Photo of \(recipe.name)")
+        } else {
+            ZStack {
+                PlateHero()
+                if heroLoading {
+                    Circle()
+                        .fill(Color.black.opacity(0.15))
+                        .frame(width: 240, height: 240)
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(.white)
+                        .scaleEffect(1.3)
+                }
+            }
+        }
+    }
+
+    private func generateHeroIfNeeded() async {
+        // If the persisted Recipe already has an image (generated earlier in the suggestions
+        // flow), reuse it — Gemini doesn't need to generate it twice.
+        if let cached = existingModel?.heroImageData {
+            heroImageData = cached
+            return
+        }
+        // The parallel image-generation task kicked off from HomeView may still be in flight
+        // — give it a moment to land its back-write before we trigger a fresh Gemini call.
+        // 1.2 seconds is enough that fast-finishing generations get used; slow ones still
+        // fall through to the regenerate path below.
+        try? await Task.sleep(for: .milliseconds(1200))
+        if let cached = existingModel?.heroImageData {
+            heroImageData = cached
+            return
+        }
+
+        guard heroImageData == nil, !heroLoading else { return }
+        heroLoading = true
+        defer { heroLoading = false }
+        do {
+            let data = try await env.apiClient.generateDishImage(recipe: recipe)
+            // Final check: while we were awaiting Gemini, the back-write may have landed.
+            // Prefer the existing cached image to avoid an unnecessary write.
+            if let cached = existingModel?.heroImageData {
+                heroImageData = cached
+                return
+            }
+            heroImageData = data
+            // Persist on the Recipe model so Recent + Favorites can show it later, and so
+            // we don't regenerate next time the user opens this dish.
+            if let model = existingModel {
+                model.heroImageData = data
+            } else {
+                let model = Recipe(dto: recipe)
+                model.heroImageData = data
+                context.insert(model)
+            }
+            try? context.save()
+        } catch {
+            heroError = error.localizedDescription
+            // Silent fallback to the gradient plate.
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 8) {
+            PrimaryButton(
+                isFavorited ? "Favorited" : "Add to favorites",
+                systemIcon: isFavorited ? "heart.fill" : "heart"
+            ) {
+                toggleFavorite()
+            }
+            HStack {
+                GhostButton("Share dish", systemIcon: "square.and.arrow.up", tone: .muted) {
+                    // Share placeholder — could add UIActivityViewController.
+                }
+                Spacer()
+                GhostButton("Done", tone: .muted) { onDone() }
+            }
+            .padding(.horizontal, 6)
+        }
+    }
+
+    private func toggleFavorite() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        if let existing = existingModel {
+            existing.isSaved.toggle()
+            saved = existing.isSaved
+        } else {
+            let recipeModel = Recipe(dto: recipe)
+            recipeModel.isSaved = true
+            if let data = heroImageData { recipeModel.heroImageData = data }
+            context.insert(recipeModel)
+            saved = true
+        }
+        try? context.save()
+    }
+}
+
+#Preview {
+    CompletionView(recipe: MockRecipes.lemonGarlicPasta, onDone: {})
+        .modelContainer(for: [Recipe.self, CookingStep.self], inMemory: true)
+}

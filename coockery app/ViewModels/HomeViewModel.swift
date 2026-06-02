@@ -1,0 +1,68 @@
+import Foundation
+import SwiftData
+import Observation
+
+@MainActor
+@Observable
+final class HomeViewModel {
+    var isAnalyzing: Bool = false
+    var error: String? = nil
+    var detectedIngredients: [IngredientDTO] = []
+    var suggestedRecipes: [RecipeDTO] = []
+
+    private let env: AppEnvironment
+
+    init(env: AppEnvironment) {
+        self.env = env
+    }
+
+    /// First half of the original analyze-then-suggest path: detect ingredients in the photo
+    /// and store them in `detectedIngredients` for the user to verify / edit before suggest
+    /// runs. Returns true on success so the caller can decide whether to advance UI state.
+    @discardableResult
+    func analyze(imageData: Data) async -> Bool {
+        isAnalyzing = true
+        error = nil
+        defer { isAnalyzing = false }
+        do {
+            let ingredients = try await env.apiClient.analyzeIngredients(imageData: imageData)
+            self.detectedIngredients = ingredients
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Second half: kick off recipe suggestions for whatever ingredients are currently in
+    /// `detectedIngredients` (the user may have added / removed some in the verification step).
+    @discardableResult
+    func suggestForCurrentIngredients() async -> Bool {
+        isAnalyzing = true
+        error = nil
+        defer { isAnalyzing = false }
+        do {
+            self.suggestedRecipes = try await env.apiClient.suggestRecipes(ingredients: detectedIngredients)
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Type-a-dish path: the user typed what they want to cook (e.g. "pasta carbonara")
+    /// instead of taking a photo. Skips the ingredient-detection step and goes straight to
+    /// recipe suggestions for that dish.
+    func suggestForDish(_ name: String) async {
+        isAnalyzing = true
+        error = nil
+        defer { isAnalyzing = false }
+        do {
+            self.detectedIngredients = []
+            self.suggestedRecipes = try await env.apiClient.suggestRecipesForDish(name)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+}

@@ -1,0 +1,50 @@
+//
+//  coockery_appApp.swift
+//  coockery app
+//
+
+import SwiftUI
+import SwiftData
+
+@main
+struct coockery_appApp: App {
+    @State private var env = AppEnvironment()
+    @State private var showSplash = true
+
+    init() {
+        registerCustomFonts()
+        ConnectivityMonitor.shared.start()
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            ZStack {
+                RootTabView()
+                    .environment(env)
+                    .modelContainer(AppEnvironment.modelContainer)
+                    .tint(AppColor.accent)
+                    .preferredColorScheme(nil)
+
+                if showSplash {
+                    SplashView { withAnimation(.easeOut(duration: 0.35)) { showSplash = false } }
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
+            }
+        }
+    }
+
+    private func registerCustomFonts() {
+        #if DEBUG
+        let expected = [
+            "Fraunces72pt-Regular", "Fraunces72pt-SemiBold", "Fraunces72pt-Bold",
+            "Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold"
+        ]
+        let registered = UIFont.familyNames.flatMap { UIFont.fontNames(forFamilyName: $0) }
+        let missing = expected.filter { !registered.contains($0) }
+        if !missing.isEmpty {
+            print("⚠️ Missing fonts at runtime: \(missing)")
+        }
+        #endif
+    }
+}

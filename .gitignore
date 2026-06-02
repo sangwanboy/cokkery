@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+*.swp
+
+# Xcode build / user data
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# SwiftPM
+.swiftpm/
+.build/
+Packages/
+
+# Secrets — never commit credentials or signing material
+**/Credentials/
+*service-account*.json
+*-credentials.json
+*.pem
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+secrets.xcconfig
+
+# Misc
+*.log
+.idea/

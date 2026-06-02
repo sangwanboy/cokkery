@@ -1,0 +1,106 @@
+name: coockery app
+options:
+  bundleIdPrefix: Atlas
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  generateEmptyDirectories: true
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    ENABLE_PREVIEWS: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+targets:
+  coockery app:
+    type: application
+    platform: iOS
+    sources:
+      - path: "coockery app"
+        excludes:
+          - "Info.plist"
+          - "Services/MockClaudeAPIClient.swift"
+          - "Services/ClaudeAPISchema.swift"
+    info:
+      path: "coockery app/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: Atlas.coockery-app
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: "coockery app/Info.plist"
+        DEVELOPMENT_ASSET_PATHS: '"coockery app/Preview Content"'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS:
+          - "$(inherited)"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+    dependencies:
+      - target: CookryExtension
+        embed: true
+
+  CookryExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Cookry
+        excludes:
+          - "Info.plist"
+      - path: "coockery app/Models/CookingTimerAttributes.swift"
+      - path: "coockery app/Models/CookingLiveActivityIntents.swift"
+    info:
+      path: Cookry/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: Atlas.coockery-app.CookryExtension
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Cookry/Info.plist
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../../Frameworks"
+
+  coockery appTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: "coockery appTests"
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: coockery app
+
+  coockery appUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: "coockery appUITests"
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: coockery app
+
+schemes:
+  coockery app:
+    build:
+      targets:
+        coockery app: all
+        CookryExtension: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - coockery appTests
+        - coockery appUITests
+    archive:
+      config: Release
