@@ -30,6 +30,14 @@ This is the Cokkery iOS app. Before doing anything else, **read the entire `AGEN
 - **Widget extension target is `CookryExtension`** (folder `Cookry/`), bundle id `Atlas.coockery-app.Cookry`. Two files live in `coockery app/Models/` and are dual-membership into both targets via a `PBXFileSystemSynchronizedBuildFileExceptionSet` in `project.pbxproj`: `CookingTimerAttributes.swift` and `CookingLiveActivityIntents.swift`. Don't move these — the hack is fragile.
 - **No third-party dependencies.** Pure Apple frameworks only. If you reach for a SPM package, stop and ask the user first.
 
+## Git & GitHub
+
+- **Remote:** `git@github.com:sangwanboy/cokkery.git` → **https://github.com/sangwanboy/cokkery** (Public). GitHub account is **sangwanboy** (Tushar Sangwan, tusharsangwan83@gmail.com). Repo created + first push on 2026-06-02 (initial commit `1d09ca1`, 105 files).
+- **Auth = SSH, dedicated key.** Key at `~/.ssh/id_ed25519_cokkery` (no passphrase). This repo is pinned to it via `git config core.sshCommand "ssh -i ~/.ssh/id_ed25519_cokkery -o IdentitiesOnly=yes"`. There is **no GitHub MCP/API connector** installed (registry is empty) and **no cached HTTPS credential** — SSH is the only working push path. `gh` is not installed (Homebrew broken on this macOS beta).
+- **Future pushes are one line, no setup needed:** `cd ~/CokkeryDev && git add -A && git commit -m "..." && git push`
+- **Never commit secrets.** `.gitignore` blocks `**/Credentials/`, `*service-account*.json`, `*.pem`, `*.p8`, `*.p12`, `*.mobileprovision`, build artifacts. The Vertex service account lives ONLY in the device Keychain (entered via Settings), never in the repo. Run a secret scan before any first push to a new remote.
+- **Adding SSH keys / changing GitHub account security settings is the USER's job** — automation (and the auto-mode classifier) will block the agent from doing it. Generate the key, hand the user the public key + the `settings/ssh/new` URL, let them click "Add SSH key".
+
 ## Workflows & subagents
 
 - **Workflow agents must run on Sonnet.** When authoring any `Workflow` script, pass `{ model: 'sonnet' }` to every `agent()` call (and set `model: 'sonnet'` on each `meta.phases` entry that names a model). For named/pre-built workflows you don't author (e.g. `deep-research`), launch them only when the session model is already Sonnet, or skip the run and say so — don't let workflow agents inherit Opus/Haiku. Standing user preference set 2026-06-02 (cost control). This applies to `Workflow` agents; the main conversation model is unaffected.
