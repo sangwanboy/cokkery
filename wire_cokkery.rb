@@ -72,5 +72,12 @@ fixtures_grp = ensure_group(tests_grp, 'TestFixtures')
   ensure_file(fixtures_grp, name, test, :resource)
 end
 
+# WP2 — Bundle Fraunces + Inter custom fonts
+fonts = ensure_group(resources, 'Fonts')   # creates coockery app/Resources/Fonts/ group
+%w[Fraunces72pt-Regular Fraunces72pt-SemiBold Fraunces72pt-Bold
+   Inter-Regular Inter-Medium Inter-SemiBold Inter-Bold].each do |n|
+  ensure_file(fonts, "#{n}.ttf", app, :resource)   # bare basename resolves under Resources/Fonts/
+end
+
 proj.save
 puts 'Saved.'

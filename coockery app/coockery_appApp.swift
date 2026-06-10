@@ -55,15 +55,21 @@ struct coockery_appApp: App {
 
     private func registerCustomFonts() {
         #if DEBUG
-        let expected = [
-            "Fraunces72pt-Regular", "Fraunces72pt-SemiBold", "Fraunces72pt-Bold",
-            "Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold"
-        ]
-        let registered = UIFont.familyNames.flatMap { UIFont.fontNames(forFamilyName: $0) }
-        let missing = expected.filter { !registered.contains($0) }
-        if !missing.isEmpty {
-            print("⚠️ Missing fonts at runtime: \(missing)")
-        }
+        let missing = FontAudit.missingFonts()
+        assert(missing.isEmpty, "Missing custom fonts at runtime: \(missing) — check UIAppFonts filenames vs PostScript names")
         #endif
+    }
+}
+
+// MARK: - Font audit (WP2)
+// FontAudit is internal so @testable import coockery_app reaches it from tests.
+enum FontAudit {
+    static let expectedPostScriptNames = [
+        "Fraunces72pt-Regular", "Fraunces72pt-SemiBold", "Fraunces72pt-Bold",
+        "Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold"
+    ]
+    static func missingFonts() -> [String] {
+        let registered = Set(UIFont.familyNames.flatMap { UIFont.fontNames(forFamilyName: $0) })
+        return expectedPostScriptNames.filter { !registered.contains($0) }
     }
 }
