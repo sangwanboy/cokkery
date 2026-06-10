@@ -10,6 +10,10 @@ struct IngredientVerificationView: View {
 
     @State private var newIngredient: String = ""
     @FocusState private var addFieldFocused: Bool
+    /// The ingredient currently being edited inline (tap-to-edit).
+    @State private var editingIngredient: IngredientDTO.ID? = nil
+    @State private var editingText: String = ""
+    @FocusState private var editFieldFocused: Bool
 
     var body: some View {
         ZStack {
@@ -94,28 +98,77 @@ struct IngredientVerificationView: View {
         }
     }
 
+    @ViewBuilder
     private func removableChip(_ ing: IngredientDTO) -> some View {
-        HStack(spacing: 6) {
-            Text(ing.name)
-                .font(AppFont.text(14, weight: .semibold))
-                .foregroundStyle(AppColor.textPrimary)
-            Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                withAnimation(.spring(.init(duration: 0.25, bounce: 0.25))) {
-                    ingredients.removeAll(where: { $0.id == ing.id })
+        if editingIngredient == ing.id {
+            // Inline edit field — replaces the chip while editing.
+            HStack(spacing: 4) {
+                TextField("", text: $editingText)
+                    .font(AppFont.text(14, weight: .semibold))
+                    .foregroundStyle(AppColor.textPrimary)
+                    .tint(AppColor.accent)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.done)
+                    .focused($editFieldFocused)
+                    .onSubmit { commitEdit(for: ing) }
+                    .frame(minWidth: 60)
+                Button {
+                    commitEdit(for: ing)
+                } label: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18, weight: .regular))
+                        .foregroundStyle(AppColor.accent)
                 }
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(AppColor.textMuted)
+                .accessibilityLabel("Save edit for \(ing.name)")
             }
-            .accessibilityLabel("Remove \(ing.name)")
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(AppColor.backgroundElevated))
+            .overlay(Capsule().strokeBorder(AppColor.accent.opacity(0.5), lineWidth: 1.5))
+            .onAppear { editFieldFocused = true }
+        } else {
+            HStack(spacing: 6) {
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    editingText = ing.name
+                    editingIngredient = ing.id
+                } label: {
+                    Text(ing.name)
+                        .font(AppFont.text(14, weight: .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Edit \(ing.name)")
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.spring(.init(duration: 0.25, bounce: 0.25))) {
+                        ingredients.removeAll(where: { $0.id == ing.id })
+                    }
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(AppColor.textMuted)
+                }
+                .accessibilityLabel("Remove \(ing.name)")
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(AppColor.backgroundElevated))
+            .overlay(Capsule().strokeBorder(AppColor.hairline, lineWidth: 1))
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
-        .background(Capsule().fill(AppColor.backgroundElevated))
-        .overlay(Capsule().strokeBorder(AppColor.hairline, lineWidth: 1))
+    }
+
+    private func commitEdit(for ing: IngredientDTO) {
+        let trimmed = editingText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if !trimmed.isEmpty, let idx = ingredients.firstIndex(where: { $0.id == ing.id }) {
+            withAnimation(.spring(.init(duration: 0.2, bounce: 0.2))) {
+                ingredients[idx] = IngredientDTO(name: trimmed, confidence: ing.confidence)
+            }
+        }
+        editingIngredient = nil
+        editingText = ""
     }
 
     private var addRow: some View {

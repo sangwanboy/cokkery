@@ -13,6 +13,7 @@ struct IngredientCaptureView: View {
     @State private var capturedImageData: Data? = nil
     @State private var photoPickerItem: PhotosPickerItem? = nil
     @State private var capturing = false
+    @State private var captureError: String? = nil
     @State private var initialized = false
     @State private var dishQuery: String = ""
     @FocusState private var dishFieldFocused: Bool
@@ -42,9 +43,7 @@ struct IngredientCaptureView: View {
                 case .authorized:
                     CameraPreview(session: camera.session)
                         .ignoresSafeArea()
-                case .denied:
-                    deniedOverlay
-                case .undetermined:
+                case .denied, .undetermined:
                     Color.black.ignoresSafeArea()
                 }
             }
@@ -67,11 +66,16 @@ struct IngredientCaptureView: View {
                         .padding(.bottom, 24)
                 } else {
                     VStack(spacing: 14) {
+                        if let errMsg = captureError {
+                            captureErrorBanner(message: errMsg)
+                        }
                         dishSearchField
                         if camera.authState == .authorized || debugCaptureImagePath != nil {
                             captureControls
                         } else if camera.authState == .denied {
-                            libraryFallback
+                            // Single error surface — replaces the old split-brain
+                            // (deniedOverlay in the background + libraryFallback in controls).
+                            cameraDeniedPanel
                         }
                     }
                     // Modal presentation — no tab bar to clear. Tight bottom inset
@@ -264,43 +268,69 @@ struct IngredientCaptureView: View {
         .accessibilityIdentifier("camera-shutter")
     }
 
-    private var libraryFallback: some View {
-        VStack(spacing: 14) {
-            PhotosPicker(selection: $photoPickerItem, matching: .images) {
-                Text("Choose a photo")
-                    .font(AppFont.text(15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 14)
-                    .background(Capsule().fill(AppColor.accent))
-            }
-            Text("Camera access denied. Choose an image from your library.")
+    /// Unified denied surface — replaces the old split-brain of `deniedOverlay` (fullscreen
+    /// black overlay) + `libraryFallback` (controls-area text), which resulted in two
+    /// concurrent "access denied" error surfaces.
+    private var cameraDeniedPanel: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "camera.fill")
+                .font(.system(size: 32))
+                .foregroundStyle(.white.opacity(0.6))
+            Text("Camera access denied")
+                .font(AppFont.text(16, weight: .semibold))
+                .foregroundStyle(.white)
+            Text("Enable camera access in Settings, or choose a photo from your library.")
                 .font(AppFont.text(13, weight: .regular))
                 .foregroundStyle(.white.opacity(0.8))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
+            HStack(spacing: 12) {
+                PhotosPicker(selection: $photoPickerItem, matching: .images) {
+                    Text("Choose photo")
+                        .font(AppFont.text(14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(Capsule().fill(AppColor.accent))
                 }
+                .accessibilityLabel("Pick from library")
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                .font(AppFont.text(14, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .glassEffect(.regular.tint(Color.black.opacity(0.3)), in: Capsule())
             }
-            .font(AppFont.text(13, weight: .semibold))
-            .foregroundStyle(.white)
         }
+        .padding(.horizontal, 24)
     }
 
-    private var deniedOverlay: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 12) {
-                Image(systemName: "camera.fill")
-                    .font(.system(size: 32))
-                    .foregroundStyle(.white.opacity(0.6))
-                Text("Camera access denied")
-                    .font(AppFont.title3)
+    private func captureErrorBanner(message: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.yellow)
+            Text(message)
+                .font(AppFont.text(13, weight: .regular))
+                .foregroundStyle(.white)
+                .lineLimit(2)
+            Spacer()
+            Button {
+                captureError = nil
+                capturing = false
+            } label: {
+                Text("Retry")
+                    .font(AppFont.text(13, weight: .semibold))
                     .foregroundStyle(.white)
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .glassEffect(.regular.tint(Color.black.opacity(0.5)), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 24)
     }
 
     private func reviewPanel(data: Data) -> some View {
@@ -359,8 +389,10 @@ struct IngredientCaptureView: View {
             do {
                 let data = try await camera.capturePhoto()
                 capturedImageData = data
+                captureError = nil
             } catch {
-                // Fallback: in simulator we won't have a real camera; offer the library
+                // Show a retry affordance rather than silently failing.
+                captureError = "Photo capture failed — try again or choose from your library."
             }
             capturing = false
         }

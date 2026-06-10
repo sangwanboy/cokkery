@@ -7,7 +7,7 @@ import Observation
 final class ConnectivityMonitor {
     static let shared = ConnectivityMonitor()
 
-    private(set) var isOnline: Bool = true
+    var isOnline: Bool = true
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "cokkery.connectivity")
     private var started = false

@@ -112,5 +112,11 @@ remove_file(tests_grp, 'V1FixtureCaptureTest.swift', test)
   ensure_file(tests_grp, "#{n}.swift", test, :source)
 end
 
+# WP8 — Core-loop UX triage A (frictions 1–6)
+# No new files — all changes are in-place edits to existing files:
+# IngredientCaptureView.swift, HomeViewModel.swift, HomeView.swift,
+# IngredientVerificationView.swift, ConnectivityMonitor.swift,
+# HomeViewModelTests.swift (extended with offline + persistence tests).
+
 proj.save
 puts 'Saved.'

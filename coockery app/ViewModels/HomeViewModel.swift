@@ -7,20 +7,44 @@ import Observation
 final class HomeViewModel {
     var isAnalyzing: Bool = false
     var error: String? = nil
-    var detectedIngredients: [IngredientDTO] = []
+    var detectedIngredients: [IngredientDTO] = [] {
+        didSet { persistDetectedIngredients() }
+    }
     var suggestedRecipes: [RecipeDTO] = []
 
     private let env: AppEnvironment
 
+    // UserDefaults key for persisting detected ingredients between launches.
+    private static let detectedIngredientsKey = "HomeViewModel.detectedIngredients"
+
     init(env: AppEnvironment) {
         self.env = env
+        // Restore any previously detected ingredients so they survive analyze → later session.
+        if let data = UserDefaults.standard.data(forKey: Self.detectedIngredientsKey),
+           let restored = try? JSONDecoder().decode([IngredientDTO].self, from: data) {
+            self.detectedIngredients = restored
+        }
+    }
+
+    private func persistDetectedIngredients() {
+        if let data = try? JSONEncoder().encode(detectedIngredients) {
+            UserDefaults.standard.set(data, forKey: Self.detectedIngredientsKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.detectedIngredientsKey)
+        }
     }
 
     /// First half of the original analyze-then-suggest path: detect ingredients in the photo
     /// and store them in `detectedIngredients` for the user to verify / edit before suggest
     /// runs. Returns true on success so the caller can decide whether to advance UI state.
+    ///
+    /// Guard: if the device is offline, sets `error` and returns false without calling the API.
     @discardableResult
     func analyze(imageData: Data) async -> Bool {
+        guard ConnectivityMonitor.shared.isOnline else {
+            self.error = "You're offline. Connect to the internet to analyze ingredients."
+            return false
+        }
         isAnalyzing = true
         error = nil
         defer { isAnalyzing = false }
