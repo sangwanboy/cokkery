@@ -47,40 +47,19 @@ final class GeminiClient: AIClientProtocol {
 
     func suggestRecipes(ingredients: [IngredientDTO], context: PromptContext = PromptContext()) async throws -> [RecipeDTO] {
         let names = ingredients.map { StringSanitizer.clean($0.name, maxLen: 64) }.joined(separator: ", ")
-        let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
-            "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
-        } ?? ""
-        let pairingClause = grounding.facts(forIngredients: ingredients.map(\.name))
-        let tasteContext = context.tasteClause.map { "\($0) " } ?? ""
-        let pantryContext = context.pantryClause.map { "\($0) " } ?? ""
-        let planningContext = context.planningClause.map { "\($0) " } ?? ""
+        let eq      = PromptBuilder.equipmentClause()
+        let grnd    = PromptBuilder.epicureGroundingClause(for: ingredients.map(\.name), grounding: grounding)
+        let taste   = PromptBuilder.tasteClause(context)
+        let pantry  = PromptBuilder.pantryClause(context)
+        let plan    = PromptBuilder.planningClause(context)
+        let schema  = PromptBuilder.stepSchemaJSON()
+        let rules   = PromptBuilder.recipeRulesBlock()
         let system = """
-        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) \(pairingClause) \(tasteContext)\(pantryContext)\(planningContext)Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(eq) \(grnd) \(taste)\(pantry)\(plan)Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
-        {
-          "ingredients": ["onion", "tomato"],
-          "recipes": [
-            {
-              "name": "Tomato Pasta",
-              "description": "A quick weeknight pasta",
-              "totalMinutes": 25,
-              "difficulty": "easy",
-              "matchedIngredients": ["onion", "tomato"],
-              "missingIngredients": ["pasta", "olive oil"],
-              "steps": [
-                {"order": 1, "instruction": "Bring a pot of salted water to a boil.", "label": "Boil water", "timerSeconds": 0, "requiresPhotoCheck": false, "donenessIndicators": null},
-                {"order": 2, "instruction": "Cook pasta until al dente.", "label": "Cook pasta", "timerSeconds": 540, "requiresPhotoCheck": true, "donenessIndicators": "Slightly firm to the bite."}
-              ]
-            }
-          ]
-        }
+        \(schema)
 
-        Rules:
-        - 5 to 8 steps per recipe.
-        - Use `timerSeconds > 0` for waiting steps (boil, simmer, bake, rest). Use 0 for prep.
-        - Set `requiresPhotoCheck: true` only for steps where visual doneness matters (searing, baking, frying).
-        - Difficulty is "easy", "medium", or "hard".
-        - Step instructions: one or two short sentences (~120 chars), warm and direct.
+        \(rules)
         """
         let req = GeminiRequest(
             systemInstruction: .init(role: nil, parts: [.text(system)]),
@@ -102,30 +81,13 @@ final class GeminiClient: AIClientProtocol {
 
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {
         let safeDish = StringSanitizer.clean(dishName, maxLen: 256)
-        let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
-            "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
-        } ?? ""
-        let pairingClause = grounding.facts(forDish: safeDish)
+        let eq      = PromptBuilder.equipmentClause()
+        let grnd    = PromptBuilder.epicureGroundingClauseForDish(safeDish, grounding: grounding)
+        let schema  = PromptBuilder.stepSchemaJSON()
         let system = """
-        You are a cooking assistant. The user wants to cook a specific dish: "\(safeDish)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(equipmentClause) \(pairingClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. The user wants to cook a specific dish: "\(safeDish)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(eq) \(grnd) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
-        {
-          "ingredients": [],
-          "recipes": [
-            {
-              "name": "Classic Carbonara",
-              "description": "Roman-style with guanciale, pecorino, and egg",
-              "totalMinutes": 25,
-              "difficulty": "medium",
-              "matchedIngredients": [],
-              "missingIngredients": ["spaghetti", "guanciale", "pecorino", "egg yolks"],
-              "steps": [
-                {"order": 1, "instruction": "Bring a pot of salted water to a boil.", "label": "Boil water", "timerSeconds": 0, "requiresPhotoCheck": false, "donenessIndicators": null},
-                {"order": 2, "instruction": "Cook spaghetti until al dente.", "label": "Cook pasta", "timerSeconds": 540, "requiresPhotoCheck": true, "donenessIndicators": "Slightly firm to the bite."}
-              ]
-            }
-          ]
-        }
+        \(schema)
 
         Rules:
         - Tailor every recipe to "\(safeDish)" — different angles on the same dish, not unrelated alternatives.
@@ -155,12 +117,11 @@ final class GeminiClient: AIClientProtocol {
     }
 
     func recipeChat(history: [ChatTurn], context: RecipeChatContext) async throws -> RecipeChatReply {
-        let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
-            "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
-        } ?? ""
+        let eq = PromptBuilder.equipmentClause()
 
         // Persistent anchor — restated every turn so the model never forgets the opener
         // even after history windowing drops older messages.
+        // Stays inline: depends on RecipeChatContext, not PromptContext.
         let anchor: String
         if let dish = context.dish, !dish.isEmpty {
             let safeDish = StringSanitizer.clean(dish, maxLen: 256)
@@ -175,17 +136,17 @@ final class GeminiClient: AIClientProtocol {
         // Ingredient list is the reliable grounding signal; fall back to the dish noun.
         let pairingClause: String = {
             if !context.ingredients.isEmpty {
-                let s = grounding.facts(forIngredients: context.ingredients.map(\.name))
+                let s = PromptBuilder.epicureGroundingClause(for: context.ingredients.map(\.name), grounding: grounding)
                 if !s.isEmpty { return s }
             }
             if let dish = context.dish, !dish.isEmpty {
-                return grounding.facts(forDish: StringSanitizer.clean(dish, maxLen: 256))
+                return PromptBuilder.epicureGroundingClauseForDish(StringSanitizer.clean(dish, maxLen: 256), grounding: grounding)
             }
             return ""
         }()
 
         let system = """
-        You are a warm, practical chef helping the user choose a dish via a chat conversation. \(equipmentClause)
+        You are a warm, practical chef helping the user choose a dish via a chat conversation. \(eq)
 
         \(anchor)
 

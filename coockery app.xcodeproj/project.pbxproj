@@ -46,6 +46,7 @@
 		3546FADAF9D3675CA2632A8C /* MatchPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F420F56BF98763DEBAD1D0C /* MatchPill.swift */; };
 		357F446CC78497712D745D0D /* MigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D97F680268FB6E4F6512C78 /* MigrationTests.swift */; };
 		387C1466CBC5FC2876751CC8 /* CookModeA1Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */; };
+		39B85592BEFF7018BEF92B29 /* PromptBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A284F2B6B62E69B940BCEAF /* PromptBuilderTests.swift */; };
 		3AB09BA8AA59CB886C98302F /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDE3A9BD67FC1A0DB7A2DE1 /* Recipe.swift */; };
 		3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0911B1905F642846B6F207F /* TestSupport.swift */; };
 		3C9DE7037B69ED8CE1ADA2C4 /* DinnerPlanStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D118EBE3109C5BE953068F00 /* DinnerPlanStore.swift */; };
@@ -55,6 +56,7 @@
 		42D54572C53822E1B77DE38F /* UsageMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2147F40A137B72D45A660975 /* UsageMeter.swift */; };
 		450A42B2F0067C11802EBB60 /* DonenessResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FDA9D5789072FF66E0F905F /* DonenessResult.swift */; };
 		4800509735A87D88A84E4680 /* RecipeImageServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33726435C02875036C0E8DFA /* RecipeImageServiceTests.swift */; };
+		483976DF9D6D821CDAD9A0B1 /* PromptBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224877103A4DE56A3DED2CD3 /* PromptBuilder.swift */; };
 		4DE5D11ADB014E3DC13631EC /* TimerParseServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC8149E753F765AED2E96F1B /* TimerParseServiceTests.swift */; };
 		51CDBFBBB846F354313642D5 /* AppColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C667BDB1C5E5EFEC595C8584 /* AppColor.swift */; };
 		5497C79FB91AEBC99636F133 /* CookingLiveActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839778E4B2C390E3317354A4 /* CookingLiveActivityIntents.swift */; };
@@ -211,6 +213,7 @@
 		1F1A26357F66713A74C9C387 /* PantryItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PantryItem.swift; sourceTree = "<group>"; };
 		2147F40A137B72D45A660975 /* UsageMeter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UsageMeter.swift; sourceTree = "<group>"; };
 		21EE2A2F47AA6F42BCB04048 /* PantryView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PantryView.swift; sourceTree = "<group>"; };
+		224877103A4DE56A3DED2CD3 /* PromptBuilder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PromptBuilder.swift; sourceTree = "<group>"; };
 		2319B5FA13E6CB2F2EB10956 /* CookryLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookryLiveActivity.swift; sourceTree = "<group>"; };
 		2326F0BB178DA4D36656F385 /* CokkerySchemaV2.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CokkerySchemaV2.swift; sourceTree = "<group>"; };
 		2A10397EF0048DAD40AA0664 /* Pill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pill.swift; sourceTree = "<group>"; };
@@ -266,6 +269,7 @@
 		87B9E29A10235C494E228AF1 /* EpicurePairingService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EpicurePairingService.swift; sourceTree = "<group>"; };
 		883B5F6C5C6D8D6EC7B666EA /* coockery appUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "coockery appUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		88B151F0F404DC029D8AF6BF /* coockery app.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "coockery app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A284F2B6B62E69B940BCEAF /* PromptBuilderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PromptBuilderTests.swift; sourceTree = "<group>"; };
 		8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContextualChipService.swift; sourceTree = "<group>"; };
 		8D896B64683DDEDDCAA5F7E7 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		8F420F56BF98763DEBAD1D0C /* MatchPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchPill.swift; sourceTree = "<group>"; };
@@ -667,6 +671,7 @@
 				ADF6D8C9D0C36D250AF45719 /* DinnerPlanStoreTests.swift */,
 				D591DF5BA3110CD80E441084 /* DinnerPlanningViewModelTests.swift */,
 				33726435C02875036C0E8DFA /* RecipeImageServiceTests.swift */,
+				8A284F2B6B62E69B940BCEAF /* PromptBuilderTests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -718,6 +723,7 @@
 				AB7E7682F9A772B7745F95FA /* ShoppingStore.swift */,
 				D118EBE3109C5BE953068F00 /* DinnerPlanStore.swift */,
 				51507C0861F85C0D63218A70 /* CalendarService.swift */,
+				224877103A4DE56A3DED2CD3 /* PromptBuilder.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -946,6 +952,7 @@
 				704BFF93732F57AD2D9A84BA /* DinnerPlanStoreTests.swift in Sources */,
 				97AE9169BFA79450CC8ACE33 /* DinnerPlanningViewModelTests.swift in Sources */,
 				4800509735A87D88A84E4680 /* RecipeImageServiceTests.swift in Sources */,
+				39B85592BEFF7018BEF92B29 /* PromptBuilderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1057,6 +1064,7 @@
 				FE7824172AA9A7BC33868527 /* CalendarService.swift in Sources */,
 				1CB42DB5D18B62647ECA3261 /* DinnerPlanningViewModel.swift in Sources */,
 				126153A6024FC58DE62D7E87 /* DinnerPlanningView.swift in Sources */,
+				483976DF9D6D821CDAD9A0B1 /* PromptBuilder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
