@@ -102,6 +102,7 @@
 		DA30D732F275373CFF3CDA30 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97152CEDA5FD887AD75BB1E9 /* RootTabView.swift */; };
 		DC3929CD99EEC59669931527 /* epicure_index.json in Resources */ = {isa = PBXBuildFile; fileRef = 1450526A99061548C5A83980 /* epicure_index.json */; };
 		E1626A5C74F6D223F54F3A83 /* GeminiAPISchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1424433AD87B7D857A160C /* GeminiAPISchema.swift */; };
+		E51F7DBA78781822E6A166CD /* VertexAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95B243181A92529B22A90AD8 /* VertexAuthTests.swift */; };
 		E594BD377B49CA1501A079E4 /* ChatDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8758EC7B3167308EA9EDBCD0 /* ChatDrawer.swift */; };
 		E5FF88ED0ED8BFD6533C18AD /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CB979528F99C8554282719FA /* Inter-Bold.ttf */; };
 		E8B314096746FB8B326F2C34 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C266065D9D6481FB15E98FD7 /* Inter-Regular.ttf */; };
@@ -209,6 +210,7 @@
 		88B151F0F404DC029D8AF6BF /* coockery app.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "coockery app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		8D896B64683DDEDDCAA5F7E7 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		8F420F56BF98763DEBAD1D0C /* MatchPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchPill.swift; sourceTree = "<group>"; };
+		95B243181A92529B22A90AD8 /* VertexAuthTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VertexAuthTests.swift; sourceTree = "<group>"; };
 		97152CEDA5FD887AD75BB1E9 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		9AF5E3093D3E3410A6C11100 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
 		9ED33565B9D3DB6425E8534B /* VerdictCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerdictCard.swift; sourceTree = "<group>"; };
@@ -532,6 +534,7 @@
 				FC9FE8A4908E931ADD8B1CC6 /* EpicureGroundingTests.swift */,
 				C0911B1905F642846B6F207F /* TestSupport.swift */,
 				29962C4E9A03AAD0702CE8D9 /* TestFixtures */,
+				95B243181A92529B22A90AD8 /* VertexAuthTests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -761,6 +764,7 @@
 				D3D24EFB19AEE8C278BF34E8 /* coockery_appTests.swift in Sources */,
 				D7EB9C7E909E4E9EBE3FD22B /* EpicureGroundingTests.swift in Sources */,
 				3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */,
+				E51F7DBA78781822E6A166CD /* VertexAuthTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

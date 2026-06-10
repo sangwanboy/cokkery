@@ -14,9 +14,11 @@ final class VertexAuth {
     private var inFlight: Task<String, Error>?
 
     private let keychain: KeychainService
+    private let session: URLSession
 
-    init(keychain: KeychainService = .shared) {
+    init(keychain: KeychainService = .shared, session: URLSession = .shared) {
         self.keychain = keychain
+        self.session = session
     }
 
     struct ServiceAccount: Decodable {
@@ -67,14 +69,19 @@ final class VertexAuth {
             return token
         }
         if let task = inFlight { return try await task.value }
-
         let task = Task { [weak self] () throws -> String in
-            guard let self = self else { throw AuthError.missingServiceAccount }
-            return try await self.mintToken()
+            guard let self else { throw AuthError.missingServiceAccount }
+            let token = try await self.mintToken()
+            self.inFlight = nil          // clear BEFORE this task's value is observed by awaiters
+            return token
         }
         inFlight = task
-        defer { inFlight = nil }
-        return try await task.value
+        do {
+            return try await task.value
+        } catch {
+            inFlight = nil               // a failed mint must not pin a dead task
+            throw error
+        }
     }
 
     func invalidateCache() {
@@ -119,7 +126,7 @@ final class VertexAuth {
         let body = "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=\(jwt)"
         req.httpBody = body.data(using: .utf8)
 
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await session.data(for: req)
         guard let http = response as? HTTPURLResponse else {
             throw AuthError.tokenExchangeFailed(-1, "no HTTP response")
         }

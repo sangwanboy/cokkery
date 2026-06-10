@@ -79,5 +79,8 @@ fonts = ensure_group(resources, 'Fonts')   # creates coockery app/Resources/Font
   ensure_file(fonts, "#{n}.ttf", app, :resource)   # bare basename resolves under Resources/Fonts/
 end
 
+# WP4 — VertexAuthTests: single-flight coalescing + injectable session tests
+ensure_file(tests_grp, 'VertexAuthTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'
