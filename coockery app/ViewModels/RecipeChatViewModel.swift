@@ -94,6 +94,15 @@ final class RecipeChatViewModel {
 
     // MARK: - Internals
 
+    /// Computes the taste clause from the SwiftData context if the gate (3+ rated cooks) is met.
+    /// Fetches all sessions and recipes from the injected modelContext inline.
+    private func tasteClauseIfReady() -> String? {
+        let sessions = (try? modelContext.fetch(FetchDescriptor<CookingSession>())) ?? []
+        let recipes = (try? modelContext.fetch(FetchDescriptor<Recipe>())) ?? []
+        let byID = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
+        return TasteProfileService.shared.tasteClause(sessions: sessions, recipesByID: byID)
+    }
+
     /// Turn 0 — call the proven one-shot endpoints (`suggestRecipesForDish` /
     /// `suggestRecipes`) directly. Avoids re-prompt-engineering the optimized prompt
     /// and gets the first cards on screen quickly. Subsequent turns use `recipeChat`.
@@ -105,7 +114,8 @@ final class RecipeChatViewModel {
             if let dish, !dish.isEmpty {
                 recipes = try await env.apiClient.suggestRecipesForDish(dish)
             } else if let ingredients = useIngredients, !ingredients.isEmpty {
-                recipes = try await env.apiClient.suggestRecipes(ingredients: ingredients)
+                let tasteClause = tasteClauseIfReady()
+                recipes = try await env.apiClient.suggestRecipes(ingredients: ingredients, tasteClause: tasteClause)
             } else {
                 recipes = []
             }

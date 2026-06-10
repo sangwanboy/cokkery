@@ -45,14 +45,15 @@ final class GeminiClient: AIClientProtocol {
         return payload.ingredients.map { IngredientDTO(name: $0.name, confidence: $0.confidence ?? 0.7) }
     }
 
-    func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO] {
+    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String? = nil) async throws -> [RecipeDTO] {
         let names = ingredients.map { StringSanitizer.clean($0.name, maxLen: 64) }.joined(separator: ", ")
         let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
             "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
         } ?? ""
         let pairingClause = grounding.facts(forIngredients: ingredients.map(\.name))
+        let tasteContext = tasteClause.map { "\($0) " } ?? ""
         let system = """
-        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) \(pairingClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) \(pairingClause) \(tasteContext)Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
         {
           "ingredients": ["onion", "tomato"],

@@ -172,7 +172,7 @@ private final class _NeverCompletingImageClient: AIClientProtocol, @unchecked Se
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO] {
         return [IngredientDTO(name: "tomato", confidence: 0.9)]
     }
-    func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO] {
+    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String?) async throws -> [RecipeDTO] {
         return MockRecipes.sample
     }
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {
@@ -205,7 +205,7 @@ private final class _LocalQuickClient: AIClientProtocol, @unchecked Sendable {
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO] {
         return [IngredientDTO(name: "tomato", confidence: 0.9)]
     }
-    func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO] {
+    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String?) async throws -> [RecipeDTO] {
         return MockRecipes.sample
     }
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {

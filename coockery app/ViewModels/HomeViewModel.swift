@@ -66,7 +66,7 @@ final class HomeViewModel {
         error = nil
         defer { isAnalyzing = false }
         do {
-            self.suggestedRecipes = try await env.apiClient.suggestRecipes(ingredients: detectedIngredients)
+            self.suggestedRecipes = try await env.apiClient.suggestRecipes(ingredients: detectedIngredients, tasteClause: nil)
             return true
         } catch {
             self.error = error.localizedDescription

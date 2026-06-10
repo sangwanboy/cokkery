@@ -3,7 +3,7 @@ import Foundation
 /// Generic cooking-assistant client. The mock and the live Gemini client both conform.
 protocol AIClientProtocol {
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO]
-    func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO]
+    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String?) async throws -> [RecipeDTO]
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO]
     func checkDoneness(imageData: Data, step: CookingStepDTO, recipeName: String) async throws -> DonenessResult
     func chatStream(messages: [ChatTurn], recipeName: String, step: CookingStepDTO, totalSteps: Int) -> AsyncThrowingStream<String, Error>

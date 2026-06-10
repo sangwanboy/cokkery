@@ -165,5 +165,9 @@ ensure_file(tests_grp, 'VoiceControlServiceTests.swift', test, :source)
 history_grp = root_group['Views']['History']
 ensure_file(history_grp, 'SessionDetailSheet.swift', app, :source)
 
+# ---- B2 ----
+ensure_file(services, 'TasteProfileService.swift', app, :source)
+ensure_file(tests_grp, 'TasteProfileServiceTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'
