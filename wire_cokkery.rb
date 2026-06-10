@@ -139,5 +139,9 @@ ensure_file(designsystem, 'FlowLayout.swift', app, :source)
 views_recipes = root_group['Views']['Recipes']
 remove_file(views_recipes, 'RecipeSuggestionsView.swift', app)
 
+# A1
+ensure_file(services, 'ContextualChipService.swift', app, :source)
+ensure_file(tests_grp, 'CookModeA1Tests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

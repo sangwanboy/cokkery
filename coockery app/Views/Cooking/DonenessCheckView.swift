@@ -12,6 +12,7 @@ struct DonenessCheckView: View {
     @State private var capturedData: Data? = nil
     @State private var result: DonenessResult? = nil
     @State private var verdictAppearScale: CGFloat = AppMotion.punchStart
+    @State private var analyzeTask: Task<Void, Never>? = nil
 
     enum Phase: Equatable { case capturing, analyzing, verdict, error(String) }
 
@@ -30,7 +31,8 @@ struct DonenessCheckView: View {
                         analyze(data: data)
                     },
                     onCancel: { onCancel() },
-                    promptText: "Show me how it looks"
+                    promptText: "Show me how it looks",
+                    hideDishField: true
                 )
                 .onAppear { applyDebugDonenessSeedIfNeeded() }
             case .analyzing:
@@ -60,6 +62,9 @@ struct DonenessCheckView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onDisappear {
+            analyzeTask?.cancel()
+        }
     }
 
     private var analyzingView: some View {
@@ -177,12 +182,15 @@ struct DonenessCheckView: View {
 
     private func analyze(data: Data) {
         phase = .analyzing
-        Task {
+        analyzeTask?.cancel()
+        analyzeTask = Task {
             do {
                 let r = try await env.apiClient.checkDoneness(imageData: data, step: step, recipeName: recipe.name)
+                guard !Task.isCancelled else { return }
                 result = r
                 phase = .verdict
             } catch {
+                guard !Task.isCancelled else { return }
                 phase = .error((error as? AIClientError)?.errorDescription ?? error.localizedDescription)
             }
         }

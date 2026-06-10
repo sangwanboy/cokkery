@@ -48,6 +48,7 @@ final class CookingViewModel {
         registerLiveActivityHandlers()
         autostartTimerIfNeeded()
         precomputeGlanceLabels()
+        refreshContextualChips()
     }
 
     /// Generate ultra-short Live Activity labels on-device for any step lacking its own
@@ -147,6 +148,38 @@ final class CookingViewModel {
         currentStepIndex = next
         chat.updateCurrentStep(currentStep)
         autostartTimerIfNeeded()
+        refreshContextualChips()
+    }
+
+    /// Navigate to the previous step. Stops the current timer (preserving the step label
+    /// for Live Activity teardown), decrements the index, and restores any timer that the
+    /// previous step had auto-started. The onChange(of: vm.currentStepIndex) handler in
+    /// CookingModeView already persists the new index via save(context) — so this method
+    /// must NOT call save() itself (that would duplicate the write and produce the double-save
+    /// the WP9 architecture was designed to prevent).
+    func goBack() {
+        guard currentStepIndex > 0 else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        timer.stop()
+        currentStepIndex -= 1
+        chat.updateCurrentStep(currentStep)
+        autostartTimerIfNeeded()
+        refreshContextualChips()
+    }
+
+    /// Step-aware chip suggestions, regenerated on step entry by ContextualChipService.
+    /// Falls back to the static set when the on-device model is unavailable.
+    private(set) var contextualChips: [String] = ["Substitute?", "Why this step?", "Help!"]
+
+    /// Regenerate contextual chips for the current step. Called from advanceStep() and
+    /// goBack() after updating currentStep. Fire-and-forget; updates contextualChips on
+    /// the main actor when the result arrives.
+    func refreshContextualChips() {
+        Task { [weak self] in
+            guard let self else { return }
+            let chips = await ContextualChipService.shared.chips(for: self.currentStep)
+            self.contextualChips = chips
+        }
     }
 
     func presentDonenessCheck() {

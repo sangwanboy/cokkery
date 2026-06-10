@@ -4,6 +4,9 @@ import UIKit
 struct ChatDrawer: View {
     @Bindable var chat: ChatViewModel
     @Binding var isExpanded: Bool
+    /// Step-aware action chips from CookingViewModel. Passed in so ChatDrawer
+    /// stays decoupled from CookingViewModel.
+    var quickChips: [String] = ContextualChipService.fallback
     /// The amount the keyboard is currently occluding the screen. The parent CookingModeView
     /// observes keyboard notifications and passes it in so we can keep the drawer from running
     /// past the top of the device when the keyboard is up.
@@ -26,7 +29,6 @@ struct ChatDrawer: View {
     private let collapsedHeight: CGFloat = 168
     private let maxAllowedHeight: CGFloat = 700
     private let expandThreshold: CGFloat = 32
-    private let quickChips = ["Substitute?", "Why this step?", "Help!"]
 
     /// Reserve space for status bar + top bar + step card so the drawer never reaches the top
     /// of the screen. Combined with `keyboardHeight`, this caps the expanded height to what

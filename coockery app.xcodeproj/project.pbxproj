@@ -39,6 +39,7 @@
 		3291A11AF416AF48C9A30538 /* AppRadius.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0272B59A7584FDF119C3B901 /* AppRadius.swift */; };
 		3546FADAF9D3675CA2632A8C /* MatchPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F420F56BF98763DEBAD1D0C /* MatchPill.swift */; };
 		357F446CC78497712D745D0D /* MigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D97F680268FB6E4F6512C78 /* MigrationTests.swift */; };
+		387C1466CBC5FC2876751CC8 /* CookModeA1Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */; };
 		3AB09BA8AA59CB886C98302F /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDE3A9BD67FC1A0DB7A2DE1 /* Recipe.swift */; };
 		3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0911B1905F642846B6F207F /* TestSupport.swift */; };
 		3DCFA19728DE01F939B8ED3A /* pasta.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6CECD0CE857AD5D42D5B4277 /* pasta.jpg */; };
@@ -96,6 +97,7 @@
 		C6F5F08A37CBEB135D9C47E1 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83AEC80678BC5FD5C5266B8 /* HomeViewModel.swift */; };
 		C7247FC951C004088BDEDFC8 /* CookingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E92D295B454EBEC41064AE6 /* CookingSession.swift */; };
 		C853AA6F2D8D85A7E6051820 /* RecipeParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4951DEA0680BE1A34038422 /* RecipeParsingTests.swift */; };
+		C9AF4995003A74B9421933FE /* ContextualChipService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */; };
 		CB188E6DC3508298DCE74BF9 /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B95E03D8D362488609A62E /* Card.swift */; };
 		CB2E0E3537D5F4EA3E2BA94A /* CookingTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF85FBB38D4FB26EF1A23225 /* CookingTimerAttributes.swift */; };
 		CEE35C8F80F85AA5C697AEC8 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6954EA1EB6D9244A0A254CB9 /* HistoryView.swift */; };
@@ -226,6 +228,7 @@
 		87B9E29A10235C494E228AF1 /* EpicurePairingService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EpicurePairingService.swift; sourceTree = "<group>"; };
 		883B5F6C5C6D8D6EC7B666EA /* coockery appUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "coockery appUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		88B151F0F404DC029D8AF6BF /* coockery app.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "coockery app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContextualChipService.swift; sourceTree = "<group>"; };
 		8D896B64683DDEDDCAA5F7E7 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		8F420F56BF98763DEBAD1D0C /* MatchPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchPill.swift; sourceTree = "<group>"; };
 		95B243181A92529B22A90AD8 /* VertexAuthTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VertexAuthTests.swift; sourceTree = "<group>"; };
@@ -246,6 +249,7 @@
 		AE4438B66E170E3F6BEC835F /* MockRecipes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockRecipes.swift; sourceTree = "<group>"; };
 		AE8C272D5B0C44C80C0EFC11 /* RecipeImageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImageService.swift; sourceTree = "<group>"; };
 		AF85FBB38D4FB26EF1A23225 /* CookingTimerAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingTimerAttributes.swift; sourceTree = "<group>"; };
+		B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CookModeA1Tests.swift; sourceTree = "<group>"; };
 		B2A57BF4690CA71F8D8955DA /* DonenessCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DonenessCheckView.swift; sourceTree = "<group>"; };
 		B4E4BE4D491930C91014BB19 /* TimerRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerRing.swift; sourceTree = "<group>"; };
 		B54A9F01C6585282CB9EAECC /* TimerServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerServiceTests.swift; sourceTree = "<group>"; };
@@ -575,6 +579,7 @@
 				4CAC1FA64400CDFAD4E3B5A1 /* HomeViewModelTests.swift */,
 				D067D2523B825B58C519CBD1 /* RecipeChatViewModelTests.swift */,
 				A85D8048A054F086665FDCCC /* CookingViewModelTests.swift */,
+				B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -617,6 +622,7 @@
 				2147F40A137B72D45A660975 /* UsageMeter.swift */,
 				C707F43F4EC97924A4F3EF74 /* StringSanitizer.swift */,
 				4CCA94842F93BEDFD2B1772B /* PersistenceSave.swift */,
+				8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -834,6 +840,7 @@
 				BBE674DC0D302A4D141D6CFC /* HomeViewModelTests.swift in Sources */,
 				FF48888F957C07A32780B4C6 /* RecipeChatViewModelTests.swift in Sources */,
 				1307BBF67E0EDB34350F6231 /* CookingViewModelTests.swift in Sources */,
+				387C1466CBC5FC2876751CC8 /* CookModeA1Tests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -926,6 +933,7 @@
 				7C6E05211AF6154B33299E71 /* ChatRole.swift in Sources */,
 				B6FABBAB37F0C89013E72C4E /* PersistenceSave.swift in Sources */,
 				07FD5107B7EA0E8BF9C99668 /* FlowLayout.swift in Sources */,
+				C9AF4995003A74B9421933FE /* ContextualChipService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

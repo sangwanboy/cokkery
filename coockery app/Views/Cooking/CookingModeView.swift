@@ -55,8 +55,16 @@ struct CookingModeView: View {
             vm?.timer.stop()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            switch phase {
+            case .active:
                 vm?.consumePendingLiveActivityRequests()
+            case .background:
+                // Restore idle timer immediately on background so a force-quit (which
+                // transitions to background without triggering onDisappear) doesn't leave
+                // the screen permanently awake on next launch.
+                UIApplication.shared.isIdleTimerDisabled = false
+            default:
+                break
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
@@ -172,7 +180,9 @@ struct CookingModeView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom)
 
             // Chat drawer
-            ChatDrawer(chat: vm.chat, isExpanded: $chatExpanded, keyboardHeight: keyboardHeight)
+            ChatDrawer(chat: vm.chat, isExpanded: $chatExpanded,
+                       quickChips: vm.contextualChips,
+                       keyboardHeight: keyboardHeight)
                 .padding(.bottom, keyboardHeight)
                 .animation(.easeOut(duration: 0.25), value: keyboardHeight)
         }
@@ -234,6 +244,12 @@ struct CookingModeView: View {
 
     private func actionRow(vm: CookingViewModel) -> some View {
         VStack(spacing: 8) {
+            // Back navigation — disabled on the first step.
+            if vm.currentStepIndex > 0 {
+                GhostButton("← Previous step", tone: .muted) {
+                    vm.goBack()
+                }
+            }
             PrimaryButton(
                 "Done with this step",
                 trailingText: "→",

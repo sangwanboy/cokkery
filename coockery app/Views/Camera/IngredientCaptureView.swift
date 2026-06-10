@@ -7,6 +7,9 @@ struct IngredientCaptureView: View {
     var onTextSearch: (String) -> Void = { _ in }
     let onCancel: () -> Void
     var promptText: String = "Lay your ingredients out clearly"
+    /// When true, hides the "Or tell me what to cook" dish-search field. Used
+    /// in doneness-check mode where the user is photographing a dish, not searching.
+    var hideDishField: Bool = false
 
     @State private var camera = CameraController()
     @State private var shutterPressed = false
@@ -69,7 +72,9 @@ struct IngredientCaptureView: View {
                         if let errMsg = captureError {
                             captureErrorBanner(message: errMsg)
                         }
-                        dishSearchField
+                        if !hideDishField {
+                            dishSearchField
+                        }
                         if camera.authState == .authorized || debugCaptureImagePath != nil {
                             captureControls
                         } else if camera.authState == .denied {
