@@ -92,6 +92,11 @@ struct PantryDepletionView: View {
     }
 
     private func applyDepletion() {
+        // Clear restockRequested on items that were unchecked so orphaned flags
+        // don't persist for non-depleted pantry items.
+        for item in matchedItems where !checkedIDs.contains(item.id) {
+            item.restockRequested = false
+        }
         for item in matchedItems where checkedIDs.contains(item.id) {
             item.isDepleted = true
             item.depletedAt = .now
