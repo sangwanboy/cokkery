@@ -58,6 +58,22 @@ final class HomeViewModel {
         }
     }
 
+    /// Pantry items passed in from HomeView before calling suggestForCurrentIngredients.
+    var pantryItemsForContext: [PantryItem] = []
+    /// Sessions passed in from HomeView for taste-clause building.
+    var sessionsForContext: [CookingSession] = []
+    /// Recipes by ID passed in from HomeView for taste-clause building.
+    var recipesByIDForContext: [UUID: Recipe] = [:]
+
+    private func buildPromptContext() -> PromptContext {
+        let tasteClause = TasteProfileService.shared.tasteClause(
+            sessions: sessionsForContext,
+            recipesByID: recipesByIDForContext
+        )
+        let pantryClause = PantryService.shared.pantryClause(items: pantryItemsForContext)
+        return PromptContext(tasteClause: tasteClause, pantryClause: pantryClause)
+    }
+
     /// Second half: kick off recipe suggestions for whatever ingredients are currently in
     /// `detectedIngredients` (the user may have added / removed some in the verification step).
     @discardableResult
@@ -66,7 +82,8 @@ final class HomeViewModel {
         error = nil
         defer { isAnalyzing = false }
         do {
-            self.suggestedRecipes = try await env.apiClient.suggestRecipes(ingredients: detectedIngredients, tasteClause: nil)
+            let context = buildPromptContext()
+            self.suggestedRecipes = try await env.apiClient.suggestRecipes(ingredients: detectedIngredients, context: context)
             return true
         } catch {
             self.error = error.localizedDescription

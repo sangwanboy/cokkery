@@ -8,12 +8,17 @@ struct CompletionView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @Query private var existingRecipes: [Recipe]
+    @Query(filter: #Predicate<PantryItem> { !$0.isDepleted })
+    private var activePantryItems: [PantryItem]
     @State private var saved = false
     @State private var heroImageData: Data?
     @State private var heroLoading = false
     @State private var heroError: String?
     @State private var pendingRating: Int? = nil
     @State private var pendingNotes: String = ""
+    @State private var showDepletionSheet = false
+    @State private var depletionItems: [PantryItem] = []
+    @State private var depletionShownThisSession = false
 
     private var existingModel: Recipe? {
         existingRecipes.first(where: { $0.id == recipe.id })
@@ -80,6 +85,14 @@ struct CompletionView: View {
             if heroImageData == nil, let data = newData {
                 heroImageData = data
             }
+        }
+        .sheet(isPresented: $showDepletionSheet) {
+            PantryDepletionView(
+                recipe: recipe,
+                matchedItems: depletionItems,
+                onDone: { showDepletionSheet = false }
+            )
+            .presentationDetents([.medium, .large])
         }
     }
 
@@ -167,6 +180,17 @@ struct CompletionView: View {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             pendingRating = star
                             persistRatingAndNotes()
+                            if !depletionShownThisSession {
+                                let matched = PantryService.shared.matchedPantryItems(
+                                    for: recipe.matchedIngredients + recipe.missingIngredients,
+                                    in: activePantryItems
+                                )
+                                if !matched.isEmpty {
+                                    depletionItems = matched
+                                    showDepletionSheet = true
+                                    depletionShownThisSession = true
+                                }
+                            }
                         }
                 }
             }

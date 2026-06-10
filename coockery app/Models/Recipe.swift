@@ -130,6 +130,21 @@ struct RecipeDTO: Codable, Hashable, Identifiable {
     }
 }
 
+extension RecipeDTO {
+    /// Returns true when the recipe has at most `threshold` missing ingredients that
+    /// are not covered by the active pantry. Used to show the "Almost there" badge.
+    func isAlmostThereWith(pantryItems: [PantryItem], threshold: Int = 2) -> Bool {
+        let activeNames = Set(pantryItems.filter { !$0.isDepleted }.map { $0.name.lowercased() })
+        let trulyMissing = missingIngredients.filter { ingredient in
+            let lower = ingredient.lowercased()
+            return !activeNames.contains(where: { active in
+                lower.contains(active) || active.contains(lower)
+            })
+        }
+        return !trulyMissing.isEmpty && trulyMissing.count <= threshold
+    }
+}
+
 extension Recipe {
     convenience init(dto: RecipeDTO) {
         let stepModels = dto.steps.map(CookingStep.init(dto:))

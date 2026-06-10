@@ -94,13 +94,19 @@ final class RecipeChatViewModel {
 
     // MARK: - Internals
 
-    /// Computes the taste clause from the SwiftData context if the gate (3+ rated cooks) is met.
+    /// Pantry items passed in from RecipeChatView before the initial call.
+    /// Used to build the pantry clause in contextIfReady().
+    var pantryItems: [PantryItem] = []
+
+    /// Builds a PromptContext from the SwiftData context (taste clause) and pantry items (pantry clause).
     /// Fetches all sessions and recipes from the injected modelContext inline.
-    private func tasteClauseIfReady() -> String? {
+    private func contextIfReady() -> PromptContext {
         let sessions = (try? modelContext.fetch(FetchDescriptor<CookingSession>())) ?? []
         let recipes = (try? modelContext.fetch(FetchDescriptor<Recipe>())) ?? []
         let byID = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
-        return TasteProfileService.shared.tasteClause(sessions: sessions, recipesByID: byID)
+        let tasteClause = TasteProfileService.shared.tasteClause(sessions: sessions, recipesByID: byID)
+        let pantryClause = PantryService.shared.pantryClause(items: pantryItems)
+        return PromptContext(tasteClause: tasteClause, pantryClause: pantryClause)
     }
 
     /// Turn 0 — call the proven one-shot endpoints (`suggestRecipesForDish` /
@@ -114,8 +120,8 @@ final class RecipeChatViewModel {
             if let dish, !dish.isEmpty {
                 recipes = try await env.apiClient.suggestRecipesForDish(dish)
             } else if let ingredients = useIngredients, !ingredients.isEmpty {
-                let tasteClause = tasteClauseIfReady()
-                recipes = try await env.apiClient.suggestRecipes(ingredients: ingredients, tasteClause: tasteClause)
+                let context = contextIfReady()
+                recipes = try await env.apiClient.suggestRecipes(ingredients: ingredients, context: context)
             } else {
                 recipes = []
             }

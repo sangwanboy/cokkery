@@ -5,6 +5,7 @@ struct RecipeCard: View {
     let gradient: [Color]
     var isBestMatch: Bool = false
     var isFavorite: Bool = false
+    var isAlmostThere: Bool = false
     var onTap: () -> Void = {}
     var onToggleFavorite: () -> Void = {}
     var onRetryImage: (() -> Void)? = nil
@@ -25,6 +26,20 @@ struct RecipeCard: View {
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(Capsule().fill(Color.white.opacity(0.92)))
+                        }
+                        if isAlmostThere && !isBestMatch {
+                            HStack(spacing: 4) {
+                                Image(systemName: "cart.badge.plus")
+                                    .font(.system(size: 11, weight: .semibold))
+                                Text("Almost there")
+                                    .font(AppFont.text(11, weight: .semibold))
+                            }
+                            .foregroundStyle(AppColor.accent)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(AppColor.accent.opacity(0.10))
+                            .clipShape(Capsule())
+                            .accessibilityLabel("You have most ingredients for this recipe")
                         }
                         Spacer()
                         favoriteButton

@@ -35,6 +35,10 @@ struct RecipeChatView: View {
     /// SwiftData query for persisted Recipe models — used by the in-chat preview cover
     /// to read favorite state and toggle it on the user's behalf.
     @Query private var allRecipes: [Recipe]
+    /// Active (non-depleted) pantry items — threaded into the initial recipe suggestion
+    /// call so GeminiClient can include a pantry clause in the system prompt.
+    @Query(filter: #Predicate<PantryItem> { !$0.isDepleted })
+    private var activePantryItems: [PantryItem]
 
     @State private var vm: RecipeChatViewModel?
     @State private var inputText: String = ""
@@ -153,14 +157,18 @@ struct RecipeChatView: View {
     }
 
     private func makeViewModel() -> RecipeChatViewModel {
+        let viewModel: RecipeChatViewModel
         switch entry {
         case .dish(let name):
-            return RecipeChatViewModel(env: env, modelContext: modelContext, startingFromDish: name)
+            viewModel = RecipeChatViewModel(env: env, modelContext: modelContext, startingFromDish: name)
         case .ingredients(let list):
-            return RecipeChatViewModel(env: env, modelContext: modelContext, startingFromIngredients: list)
+            viewModel = RecipeChatViewModel(env: env, modelContext: modelContext, startingFromIngredients: list)
         case .openEnded:
-            return RecipeChatViewModel(env: env, modelContext: modelContext)
+            viewModel = RecipeChatViewModel(env: env, modelContext: modelContext)
         }
+        // Thread pantry items so the initial suggestion call includes a pantry clause.
+        viewModel.pantryItems = activePantryItems
+        return viewModel
     }
 
     // MARK: - Subviews
@@ -259,6 +267,7 @@ struct RecipeChatView: View {
                             gradient: RecipeGradient.forIndex(idx),
                             isBestMatch: idx == 0,
                             isFavorite: savedRecipeIDs.contains(display.recipe.id),
+                            isAlmostThere: display.recipe.isAlmostThereWith(pantryItems: activePantryItems),
                             onTap: {
                                 previewPayload = RecipePreviewPayload(
                                     recipe: display.recipe,

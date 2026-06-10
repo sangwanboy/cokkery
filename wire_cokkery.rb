@@ -194,5 +194,16 @@ end
 # C1: PantryServiceTests (new)
 ensure_file(tests_grp, 'PantryServiceTests.swift', test, :source)
 
+# ---- C3: PromptContext, PantryDepletionView, PantryContextTests ----
+
+# C3: PromptContext service
+ensure_file(services, 'PromptContext.swift', app, :source)
+
+# C3: PantryDepletionView
+ensure_file(pantry_views, 'PantryDepletionView.swift', app, :source)
+
+# C3: PantryContextTests
+ensure_file(tests_grp, 'PantryContextTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

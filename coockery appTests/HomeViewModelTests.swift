@@ -128,7 +128,7 @@ private final class _LocalFailingClient: AIClientProtocol, @unchecked Sendable {
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO] {
         throw AIClientError.invalidResponse
     }
-    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String?) async throws -> [RecipeDTO] {
+    func suggestRecipes(ingredients: [IngredientDTO], context: PromptContext) async throws -> [RecipeDTO] {
         throw AIClientError.invalidResponse
     }
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {
@@ -160,7 +160,7 @@ private final class _LocalOfflineTrackingClient: AIClientProtocol, @unchecked Se
         _LocalOfflineTrackingClient.wasCalled = true
         throw AIClientError.invalidResponse
     }
-    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String?) async throws -> [RecipeDTO] {
+    func suggestRecipes(ingredients: [IngredientDTO], context: PromptContext) async throws -> [RecipeDTO] {
         throw AIClientError.invalidResponse
     }
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {
@@ -194,7 +194,7 @@ private final class _LocalKnownIngredientsClient: AIClientProtocol, @unchecked S
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO] {
         return Self.knownIngredients
     }
-    func suggestRecipes(ingredients: [IngredientDTO], tasteClause: String?) async throws -> [RecipeDTO] {
+    func suggestRecipes(ingredients: [IngredientDTO], context: PromptContext) async throws -> [RecipeDTO] {
         throw AIClientError.invalidResponse
     }
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {

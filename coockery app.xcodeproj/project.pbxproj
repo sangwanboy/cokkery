@@ -56,6 +56,7 @@
 		5497C79FB91AEBC99636F133 /* CookingLiveActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839778E4B2C390E3317354A4 /* CookingLiveActivityIntents.swift */; };
 		5548E4DDC459FE6F239C9852 /* LoadingShimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1F30A64A6E8909EED7DEF7 /* LoadingShimmer.swift */; };
 		5B1C456E9DB1DB956847D2B1 /* CokkerySchemaV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2326F0BB178DA4D36656F385 /* CokkerySchemaV2.swift */; };
+		5C862E256C2AE2B9F00FA298 /* PantryContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78CD89D605FCB2C87F8D7987 /* PantryContextTests.swift */; };
 		5E666E47B2101812EE0DCD3E /* CokkerySchemaV4.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611351C1A800E03FD42FB2D7 /* CokkerySchemaV4.swift */; };
 		5F1E13AC3FFC14FCC68CFACF /* PlateHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4F60F782604F94ECC632B0 /* PlateHero.swift */; };
 		60DE7EC3C2827FB3D0361E4A /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70CD09E574BAAFB1330D1AE6 /* LiveActivityService.swift */; };
@@ -73,6 +74,7 @@
 		7F5BE4F5A614E3499FE9842C /* RecipeChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156BD377925E61BA4A3C3C7F /* RecipeChatMessage.swift */; };
 		7F95839E5BF3A335AA72C918 /* TimerRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E4BE4D491930C91014BB19 /* TimerRing.swift */; };
 		85423BD74242E04C516BEEEB /* TimerParseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1B659A3D048655B8191DC9 /* TimerParseService.swift */; };
+		85808A532AAEBA0D09CA39A4 /* PromptContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0F5AC2035E9830C49CE4D6 /* PromptContext.swift */; };
 		87B9B124CE9D29A54BD819FD /* CornerBrackets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6031AC74A7D8DA54EB3C4CA3 /* CornerBrackets.swift */; };
 		88D80C0F8718196CB1F36922 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41FCC48FDD51425A43B72042 /* Inter-Medium.ttf */; };
 		892D30D1E20BD97AED2C09FC /* RecipeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A4FD69A019CEC046B35A14 /* RecipeCard.swift */; };
@@ -103,6 +105,7 @@
 		BBE674DC0D302A4D141D6CFC /* HomeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CAC1FA64400CDFAD4E3B5A1 /* HomeViewModelTests.swift */; };
 		C0A06CF854F1927049BD65CF /* HeroImageBackfillService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4C4CB32942142919173719 /* HeroImageBackfillService.swift */; };
 		C299C7FB9A3B4030DFD17F83 /* TimerSoundService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AE2C15A63AB21B0D949384 /* TimerSoundService.swift */; };
+		C32D6214BE6CCD4A3FC8FEFF /* PantryDepletionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4082DBD2FDE098857B4DE3F /* PantryDepletionView.swift */; };
 		C4695988782023B856D95235 /* CookingStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46C6DFB52B0ECD7AEBB9919D /* CookingStep.swift */; };
 		C6F5F08A37CBEB135D9C47E1 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83AEC80678BC5FD5C5266B8 /* HomeViewModel.swift */; };
 		C7247FC951C004088BDEDFC8 /* CookingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E92D295B454EBEC41064AE6 /* CookingSession.swift */; };
@@ -237,6 +240,7 @@
 		6CECD0CE857AD5D42D5B4277 /* pasta.jpg */ = {isa = PBXFileReference; includeInIndex = 1; path = pasta.jpg; sourceTree = "<group>"; };
 		70CD09E574BAAFB1330D1AE6 /* LiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityService.swift; sourceTree = "<group>"; };
 		712705DD61EFCDEEF780F54E /* coockery_appUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = coockery_appUITests.swift; sourceTree = "<group>"; };
+		78CD89D605FCB2C87F8D7987 /* PantryContextTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PantryContextTests.swift; sourceTree = "<group>"; };
 		79CFA880D0678CB97CBA63D3 /* AppFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFont.swift; sourceTree = "<group>"; };
 		7B6A984D5C56B315ECF2E3C2 /* eggs_and_veggies.jpg */ = {isa = PBXFileReference; includeInIndex = 1; path = eggs_and_veggies.jpg; sourceTree = "<group>"; };
 		7E0DF28A191C4F7DD658D1D4 /* IngredientCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientCaptureView.swift; sourceTree = "<group>"; };
@@ -285,6 +289,7 @@
 		BE792E95CC0EE5614D5B6B53 /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
 		C0911B1905F642846B6F207F /* TestSupport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		C266065D9D6481FB15E98FD7 /* Inter-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
+		C4082DBD2FDE098857B4DE3F /* PantryDepletionView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PantryDepletionView.swift; sourceTree = "<group>"; };
 		C4951DEA0680BE1A34038422 /* RecipeParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeParsingTests.swift; sourceTree = "<group>"; };
 		C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CookryExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C667BDB1C5E5EFEC595C8584 /* AppColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColor.swift; sourceTree = "<group>"; };
@@ -304,6 +309,7 @@
 		D98ACF1A81E950E58E818B18 /* HomeBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeBackground.swift; sourceTree = "<group>"; };
 		D98D64B323B524FA4DA21793 /* PantryService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PantryService.swift; sourceTree = "<group>"; };
 		D9E0FCA0E14E08AA094F08BC /* CameraPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreview.swift; sourceTree = "<group>"; };
+		DB0F5AC2035E9830C49CE4D6 /* PromptContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PromptContext.swift; sourceTree = "<group>"; };
 		DC20A6C6823B35E8B03A6F57 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DCE6E32006C65D3D501DB9E0 /* coockery app.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "coockery app.entitlements"; sourceTree = "<group>"; };
 		DDF42A06FFA2728F81519116 /* RecentRecipeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentRecipeCard.swift; sourceTree = "<group>"; };
@@ -575,6 +581,7 @@
 				21EE2A2F47AA6F42BCB04048 /* PantryView.swift */,
 				93FA512E86D3B5402196A452 /* PantryAddItemSheet.swift */,
 				A536ECA98BF816B1EBA9F09C /* PantryRowView.swift */,
+				C4082DBD2FDE098857B4DE3F /* PantryDepletionView.swift */,
 			);
 			name = Pantry;
 			path = Pantry;
@@ -632,6 +639,7 @@
 				FAA896BBCCCDBAF52503F095 /* TasteProfileServiceTests.swift */,
 				9EB6DCEFE47D67F2CC3C05ED /* HistorySearchTests.swift */,
 				C9FE2B6444558B990902D548 /* PantryServiceTests.swift */,
+				78CD89D605FCB2C87F8D7987 /* PantryContextTests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -679,6 +687,7 @@
 				C6D7B1AE65DC252CE040E481 /* VoiceControlService.swift */,
 				7FDA76DAA1E5C4664B17E29E /* TasteProfileService.swift */,
 				D98D64B323B524FA4DA21793 /* PantryService.swift */,
+				DB0F5AC2035E9830C49CE4D6 /* PromptContext.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -902,6 +911,7 @@
 				FB28891455818BEF90AD3257 /* TasteProfileServiceTests.swift in Sources */,
 				C754523AF0862FF98CF19A16 /* HistorySearchTests.swift in Sources */,
 				B1D17F6DD383FBE67415592F /* PantryServiceTests.swift in Sources */,
+				5C862E256C2AE2B9F00FA298 /* PantryContextTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1005,6 +1015,8 @@
 				7F1BDFC09B1D75B8191D1992 /* PantryView.swift in Sources */,
 				F53604721868B70993B88A8F /* PantryAddItemSheet.swift in Sources */,
 				0149C5BCB7B34CE76A017896 /* PantryRowView.swift in Sources */,
+				85808A532AAEBA0D09CA39A4 /* PromptContext.swift in Sources */,
+				C32D6214BE6CCD4A3FC8FEFF /* PantryDepletionView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
