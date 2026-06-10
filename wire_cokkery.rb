@@ -60,5 +60,17 @@ end
 
 # --- WP blocks are appended below, each guarded so re-running is idempotent ---
 
+# WP1 — Real-data test harness: TestSupport helper + food photo fixtures
+# TestSupport.swift: the real GeminiClient harness + offline-skip helper + fixture loader.
+ensure_file(tests_grp, 'TestSupport.swift', test, :source)
+
+# Test fixture photos — wired as resources so Bundle(for:) can locate them at runtime.
+# NOTE: ensure_file uses bare basenames here because the group's real path already
+# includes the TestFixtures directory (group path = coockery appTests/TestFixtures/).
+fixtures_grp = ensure_group(tests_grp, 'TestFixtures')
+%w[vegetables.jpg pasta.jpg eggs_and_veggies.jpg].each do |name|
+  ensure_file(fixtures_grp, name, test, :resource)
+end
+
 proj.save
 puts 'Saved.'

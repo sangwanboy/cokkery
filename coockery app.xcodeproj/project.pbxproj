@@ -28,11 +28,14 @@
 		232CD30F423FEAE44178C1FB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2F388CE9367B20E1057B6072 /* Preview Assets.xcassets */; };
 		244F867EE97F59BB752B548C /* AIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF1F4235CFD8EFBD8C24E79 /* AIClient.swift */; };
 		2494DC85CBF1564AB08870BA /* SecondaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C57A7E06BCEE0F6160826B /* SecondaryButton.swift */; };
+		274EC51DD9861DE3A149D6FA /* eggs_and_veggies.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7B6A984D5C56B315ECF2E3C2 /* eggs_and_veggies.jpg */; };
 		2D7B1C60DAB7AACAF1D69E6C /* Ingredient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5B3C05F9BE586182423A75 /* Ingredient.swift */; };
 		31A7AED5267D1D97CE703A20 /* CookryExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3291A11AF416AF48C9A30538 /* AppRadius.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0272B59A7584FDF119C3B901 /* AppRadius.swift */; };
 		3546FADAF9D3675CA2632A8C /* MatchPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F420F56BF98763DEBAD1D0C /* MatchPill.swift */; };
 		3AB09BA8AA59CB886C98302F /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDE3A9BD67FC1A0DB7A2DE1 /* Recipe.swift */; };
+		3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0911B1905F642846B6F207F /* TestSupport.swift */; };
+		3DCFA19728DE01F939B8ED3A /* pasta.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6CECD0CE857AD5D42D5B4277 /* pasta.jpg */; };
 		424482D8829D4C0867A2460E /* TypingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E07301A95382544DD06DDD /* TypingIndicator.swift */; };
 		42D54572C53822E1B77DE38F /* UsageMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2147F40A137B72D45A660975 /* UsageMeter.swift */; };
 		44A323554B5EB87A170D918F /* RecipeSuggestionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74A79C311F4D136BB90C97F9 /* RecipeSuggestionsView.swift */; };
@@ -59,6 +62,7 @@
 		8F431F845B5F7695DDC34DB7 /* RecentRecipeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF42A06FFA2728F81519116 /* RecentRecipeCard.swift */; };
 		8F6157A0748F449C4EA47ECF /* IngredientCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E0DF28A191C4F7DD658D1D4 /* IngredientCaptureView.swift */; };
 		A0906328443F22AF8E854822 /* EquipmentPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A6A27A3FAF6446687A0E0B7 /* EquipmentPreferences.swift */; };
+		A0A21431EF692A58D62FA114 /* vegetables.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B7A2AE26D7C290C4798C99EF /* vegetables.jpg */; };
 		A3446D64FCF47BE6F52ECC22 /* IngredientVerificationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCA3F6075508D29459CE3C2 /* IngredientVerificationView.swift */; };
 		A4183F48075760B715CE7590 /* CokkeryTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF4C92BCA289B12CFA391F2 /* CokkeryTabBar.swift */; };
 		A7103AAFBF60D66333098257 /* ChatBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5E2FAABD02ECB96D078E9A3 /* ChatBubble.swift */; };
@@ -178,10 +182,12 @@
 		6031AC74A7D8DA54EB3C4CA3 /* CornerBrackets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerBrackets.swift; sourceTree = "<group>"; };
 		6954EA1EB6D9244A0A254CB9 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		6C4C4CB32942142919173719 /* HeroImageBackfillService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroImageBackfillService.swift; sourceTree = "<group>"; };
+		6CECD0CE857AD5D42D5B4277 /* pasta.jpg */ = {isa = PBXFileReference; includeInIndex = 1; path = pasta.jpg; sourceTree = "<group>"; };
 		70CD09E574BAAFB1330D1AE6 /* LiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityService.swift; sourceTree = "<group>"; };
 		712705DD61EFCDEEF780F54E /* coockery_appUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = coockery_appUITests.swift; sourceTree = "<group>"; };
 		74A79C311F4D136BB90C97F9 /* RecipeSuggestionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSuggestionsView.swift; sourceTree = "<group>"; };
 		79CFA880D0678CB97CBA63D3 /* AppFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFont.swift; sourceTree = "<group>"; };
+		7B6A984D5C56B315ECF2E3C2 /* eggs_and_veggies.jpg */ = {isa = PBXFileReference; includeInIndex = 1; path = eggs_and_veggies.jpg; sourceTree = "<group>"; };
 		7E0DF28A191C4F7DD658D1D4 /* IngredientCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientCaptureView.swift; sourceTree = "<group>"; };
 		7E92D295B454EBEC41064AE6 /* CookingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingSession.swift; sourceTree = "<group>"; };
 		7FD600850D1A1AE62571182D /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
@@ -214,7 +220,9 @@
 		B5E2FAABD02ECB96D078E9A3 /* ChatBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatBubble.swift; sourceTree = "<group>"; };
 		B6C57A7E06BCEE0F6160826B /* SecondaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondaryButton.swift; sourceTree = "<group>"; };
 		B722FA076E012FB26D2FE19C /* CookryBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookryBundle.swift; sourceTree = "<group>"; };
+		B7A2AE26D7C290C4798C99EF /* vegetables.jpg */ = {isa = PBXFileReference; includeInIndex = 1; path = vegetables.jpg; sourceTree = "<group>"; };
 		BC1498B360E45A751C0C3147 /* TimerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerService.swift; sourceTree = "<group>"; };
+		C0911B1905F642846B6F207F /* TestSupport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		C4951DEA0680BE1A34038422 /* RecipeParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeParsingTests.swift; sourceTree = "<group>"; };
 		C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CookryExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C667BDB1C5E5EFEC595C8584 /* AppColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColor.swift; sourceTree = "<group>"; };
@@ -306,6 +314,17 @@
 				2319B5FA13E6CB2F2EB10956 /* CookryLiveActivity.swift */,
 			);
 			path = Cookry;
+			sourceTree = "<group>";
+		};
+		29962C4E9A03AAD0702CE8D9 /* TestFixtures */ = {
+			isa = PBXGroup;
+			children = (
+				B7A2AE26D7C290C4798C99EF /* vegetables.jpg */,
+				6CECD0CE857AD5D42D5B4277 /* pasta.jpg */,
+				7B6A984D5C56B315ECF2E3C2 /* eggs_and_veggies.jpg */,
+			);
+			name = TestFixtures;
+			path = TestFixtures;
 			sourceTree = "<group>";
 		};
 		4E4DA58F4EC7B2D68866AA9C /* Saved */ = {
@@ -481,6 +500,8 @@
 				B54A9F01C6585282CB9EAECC /* TimerServiceTests.swift */,
 				AA04A9F01C6585282CB9E001 /* OnDeviceTextServiceTests.swift */,
 				FC9FE8A4908E931ADD8B1CC6 /* EpicureGroundingTests.swift */,
+				C0911B1905F642846B6F207F /* TestSupport.swift */,
+				29962C4E9A03AAD0702CE8D9 /* TestFixtures */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -552,6 +573,7 @@
 			buildConfigurationList = 525F102BC39CB3087E4A689E /* Build configuration list for PBXNativeTarget "coockery appTests" */;
 			buildPhases = (
 				AAEFF682FE0989C806774539 /* Sources */,
+				A2C1451CF62D723F5C3387D6 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -659,6 +681,16 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A2C1451CF62D723F5C3387D6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0A21431EF692A58D62FA114 /* vegetables.jpg in Resources */,
+				3DCFA19728DE01F939B8ED3A /* pasta.jpg in Resources */,
+				274EC51DD9861DE3A149D6FA /* eggs_and_veggies.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B161B464C2830E3A9861CBD2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -691,6 +723,7 @@
 				AA03C3AC6DA2BC11CD093301 /* OnDeviceTextServiceTests.swift in Sources */,
 				D3D24EFB19AEE8C278BF34E8 /* coockery_appTests.swift in Sources */,
 				D7EB9C7E909E4E9EBE3FD22B /* EpicureGroundingTests.swift in Sources */,
+				3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

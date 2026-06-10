@@ -55,6 +55,13 @@ final class AppEnvironment {
     }
     #endif
 
+    /// Test-only seam: inject a stub or real AIClient so view models can be unit-tested
+    /// without triggering the bundle-seed, debug-seed, or Epicure warm-up paths.
+    /// Deliberately minimal — callers (tests) own credential setup.
+    init(testClient: AIClientProtocol) {
+        self.apiClient = testClient
+    }
+
     static var modelContainer: ModelContainer = {
         let schema = Schema([
             Recipe.self,
