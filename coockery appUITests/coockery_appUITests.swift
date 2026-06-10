@@ -332,8 +332,9 @@ final class coockery_appUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Cook"].waitForExistence(timeout: 15),
                       "Home title 'Cook' not found — splash did not clear or onboarding was not skipped")
 
-        // Tab labels as declared in RootTabView: "Home", "Favorites", "History", "Profile".
-        for tab in ["Favorites", "History", "Profile", "Home"] {
+        // Tab labels as declared in RootTabView: "Home", "Favorites", "Pantry", "Profile".
+        // History moved to Profile sub-view in C1 (Track C, rank 13).
+        for tab in ["Favorites", "Pantry", "Profile", "Home"] {
             let button = app.buttons[tab]
             XCTAssertTrue(button.waitForExistence(timeout: 3), "Tab '\(tab)' not found")
             button.tap()

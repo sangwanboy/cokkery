@@ -14,34 +14,62 @@ struct ProfileView: View {
     @State private var voice = VoiceControlService.shared
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                Text("Profile")
-                    .font(AppFont.largeTitle)
-                    .foregroundStyle(AppColor.textPrimary)
-                    .kerning(-0.8)
-                    .padding(.top, 12)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                    Text("Profile")
+                        .font(AppFont.largeTitle)
+                        .foregroundStyle(AppColor.textPrimary)
+                        .kerning(-0.8)
+                        .padding(.top, 12)
 
-                vertexCard
-                usageCard
-                equipmentCard
-                dinnerReminderCard
-                voiceControlCard
-                timerSoundCard
-                Spacer()
+                    cookHistoryCard
+                    vertexCard
+                    usageCard
+                    equipmentCard
+                    dinnerReminderCard
+                    voiceControlCard
+                    timerSoundCard
+                    Spacer()
+                }
+                .padding(.horizontal, AppSpacing.edge)
+                .padding(.top, 44)
+                .padding(.bottom, 120)
             }
-            .padding(.horizontal, AppSpacing.edge)
-            .padding(.top, 44)
-            .padding(.bottom, 120)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppColor.background.ignoresSafeArea())
+            .onAppear(perform: refreshExisting)
+            .task {
+                // Seed the toggle from the actual scheduled state (set directly, not via the
+                // binding, so seeding doesn't trigger a schedule/cancel side effect).
+                dinnerReminderOn = await NotificationService.shared.isDinnerReminderScheduled()
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppColor.background.ignoresSafeArea())
-        .onAppear(perform: refreshExisting)
-        .task {
-            // Seed the toggle from the actual scheduled state (set directly, not via the
-            // binding, so seeding doesn't trigger a schedule/cancel side effect).
-            dinnerReminderOn = await NotificationService.shared.isDinnerReminderScheduled()
+    }
+
+    /// Cook history navigation — replaces the History tab (C1).
+    private var cookHistoryCard: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            Text("Cook history").font(AppFont.headline).foregroundStyle(AppColor.textPrimary)
+            NavigationLink(destination: HistoryView()) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("View cook history")
+                            .font(AppFont.text(15, weight: .medium))
+                            .foregroundStyle(AppColor.textPrimary)
+                        Text("See all your past sessions, ratings, and notes.")
+                            .font(AppFont.footnote)
+                            .foregroundStyle(AppColor.textMuted)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(AppColor.textMuted)
+                }
+            }
+            .accessibilityLabel("Cook history")
         }
+        .cardStyle(padding: 16)
     }
 
     /// Opt-in daily "what's for dinner?" nudge in the late-afternoon decision window.

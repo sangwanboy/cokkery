@@ -172,5 +172,27 @@ ensure_file(tests_grp, 'TasteProfileServiceTests.swift', test, :source)
 # ---- B3 ----
 ensure_file(tests_grp, 'HistorySearchTests.swift', test, :source)
 
+# ---- C1: Schema V4, PantryItem, PantryService, Pantry views, PantryServiceTests ----
+
+# C1: Schema V4
+schema_grp = root_group['Schema']
+ensure_file(schema_grp, 'CokkerySchemaV4.swift', app, :source)
+
+# C1: PantryItem model
+models_grp = root_group['Models']
+ensure_file(models_grp, 'PantryItem.swift', app, :source)
+
+# C1: PantryService
+ensure_file(services, 'PantryService.swift', app, :source)
+
+# C1: Pantry views
+pantry_views = ensure_group(root_group['Views'], 'Pantry')
+%w[PantryView PantryAddItemSheet PantryRowView].each do |name|
+  ensure_file(pantry_views, "#{name}.swift", app, :source)
+end
+
+# C1: PantryServiceTests (new)
+ensure_file(tests_grp, 'PantryServiceTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

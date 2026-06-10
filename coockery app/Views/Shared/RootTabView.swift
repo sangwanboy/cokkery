@@ -24,8 +24,8 @@ struct RootTabView: View {
                 Tab("Favorites", systemImage: "heart", value: .saved) {
                     SavedRecipesView()
                 }
-                Tab("History", systemImage: "clock.arrow.circlepath", value: .history) {
-                    HistoryView()
+                Tab("Pantry", systemImage: "refrigerator", value: .pantry) {
+                    PantryView()
                 }
                 Tab("Profile", systemImage: "person.crop.circle", value: .profile) {
                     ProfileView()

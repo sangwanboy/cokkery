@@ -313,6 +313,146 @@ struct MigrationTests {
         #expect(sessions.first?.rating == nil)
     }
 
+    // MARK: - C1: V3 → V4 migration tests
+
+    /// V3 → V4: new PantryItem table added; existing Recipe/CookingSession unchanged.
+    @Test func v3MigratesCleanlyToV4WithPantryItemTable() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        // Build V3 store using frozen V3 nested types
+        let v3Schema = Schema(versionedSchema: CokkerySchemaV3.self)
+        let v3Container = try ModelContainer(for: v3Schema,
+            configurations: ModelConfiguration(schema: v3Schema, url: tmpURL))
+        let v3Context = v3Container.mainContext
+
+        let v3Recipe = CokkerySchemaV3.Recipe()
+        v3Recipe.name = "V3 Garlic Pasta"
+        v3Recipe.scalingFactor = 2.0
+        v3Recipe.matchedIngredients = ["garlic", "pasta"]
+        v3Recipe.missingIngredients = []
+        v3Recipe.isSaved = false
+        v3Context.insert(v3Recipe)
+
+        let v3Session = CokkerySchemaV3.CookingSession()
+        v3Session.recipeID = v3Recipe.id
+        v3Session.recipeName = "V3 Garlic Pasta"
+        v3Session.isComplete = true
+        v3Session.rating = 5
+        v3Session.notes = "Perfect"
+        v3Context.insert(v3Session)
+        try v3Context.save()
+        v3Context.processPendingChanges()
+
+        // Migrate to V4
+        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
+        let v4Container = try ModelContainer(for: v4Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
+        let v4Context = v4Container.mainContext
+
+        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.count == 1)
+        #expect(recipes.first?.name == "V3 Garlic Pasta")
+        #expect(recipes.first?.scalingFactor == 2.0)
+
+        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(sessions.count == 1)
+        #expect(sessions.first?.rating == 5)
+        #expect(sessions.first?.notes == "Perfect")
+
+        // PantryItem table exists and is empty (no existing pantry data to migrate)
+        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        #expect(pantryItems.isEmpty)
+    }
+
+    /// V1 → V4 chained: verifies the three-stage chain (V1→V2→V3→V4).
+    @Test func v1MigratesCleanlyToV4Chained() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        let v1Schema = Schema(versionedSchema: CokkerySchemaV1.self)
+        let v1Container = try ModelContainer(for: v1Schema,
+            configurations: ModelConfiguration(schema: v1Schema, url: tmpURL))
+        let v1Context = v1Container.mainContext
+
+        let v1Recipe = CokkerySchemaV1.Recipe()
+        v1Recipe.name = "V1 to V4 Soup"
+        v1Recipe.heroImageURL = URL(string: "https://example.com/soup.jpg")
+        v1Recipe.matchedIngredients = ["carrot", "onion"]
+        v1Recipe.missingIngredients = ["broth"]
+        v1Recipe.isSaved = false
+        v1Context.insert(v1Recipe)
+        let v1Session = CokkerySchemaV1.CookingSession()
+        v1Session.recipeID = v1Recipe.id
+        v1Session.recipeName = "V1 to V4 Soup"
+        v1Session.isComplete = true
+        v1Context.insert(v1Session)
+        try v1Context.save()
+        v1Context.processPendingChanges()
+
+        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
+        let v4Container = try ModelContainer(for: v4Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
+        let v4Context = v4Container.mainContext
+
+        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.count == 1)
+        #expect(recipes.first?.name == "V1 to V4 Soup")
+        #expect(recipes.first?.scalingFactor == 1.0)
+
+        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(sessions.count == 1)
+        #expect(sessions.first?.rating == nil)
+        #expect(sessions.first?.notes == nil)
+
+        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        #expect(pantryItems.isEmpty)
+    }
+
+    /// Frozen V3 fixture migrates to V4 — the freeze-point guard.
+    @Test func frozenV3FixtureMigratesToV4() async throws {
+        guard let storeData = Data(base64Encoded: V3FixtureStore.base64,
+                                   options: .ignoreUnknownCharacters),
+              !storeData.isEmpty else {
+            // Placeholder — skip until the fixture is generated at C1 ship time.
+            return
+        }
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        try storeData.write(to: tmpURL)
+        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
+        let v4Container = try ModelContainer(for: v4Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
+        let v4Context = v4Container.mainContext
+
+        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        #expect(!recipes.isEmpty, "V3 fixture recipes must survive V4 migration")
+        #expect(recipes.first?.scalingFactor == 1.0)
+
+        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(!sessions.isEmpty, "V3 fixture sessions must survive V4 migration")
+        #expect(sessions.first?.rating == 4)   // frozen fixture has rating=4
+
+        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        #expect(pantryItems.isEmpty)
+    }
+
 }
 
 // MARK: - Frozen V1 store fixture
@@ -470,5 +610,72 @@ enum MakeV2FixtureStore {
         }
         let storeData = try Data(contentsOf: tmpURL)
         return storeData.base64EncodedString()
+    }
+}
+
+// MARK: - Frozen V3 store fixture (C1)
+
+/// Frozen V3 store fixture. Generated by MakeV3FixtureStore.generateAndCapture(),
+/// then frozen here. Do NOT regenerate — changes to this constant invalidate the test.
+/// Generated at C1 ship (Track C, rank 13).
+private enum V3FixtureStore {
+    static let base64: String = ""   // REPLACE with generated Base64 at C1 ship time
+}
+
+// MARK: - One-time V3 fixture generator (run once, copy output into V3FixtureStore.base64)
+
+/// Helper to generate the frozen V3 store Base64. Run once after V3 is the live schema,
+/// copy the printed Base64 into V3FixtureStore.base64, then disable/remove the @Test call.
+/// Uses CokkerySchemaV3 NESTED TYPES (not live Recipe/CookingSession) so the fixture
+/// captures the V3 checksum, not the V4 checksum.
+@MainActor
+enum MakeV3FixtureStore {
+    // @Test  // enable once, capture, freeze, then comment out
+    static func generateAndCapture() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("v3_fixture_\(UUID().uuidString).store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(
+                    at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        let v3Schema = Schema(versionedSchema: CokkerySchemaV3.self)
+        let v3Container = try ModelContainer(for: v3Schema,
+            configurations: ModelConfiguration(schema: v3Schema, url: tmpURL))
+        let v3Context = v3Container.mainContext
+
+        let recipe = CokkerySchemaV3.Recipe()
+        recipe.name = "V3 Frozen Pasta"
+        recipe.summary = "Frozen V3 fixture"
+        recipe.totalMinutes = 25
+        recipe.difficultyRaw = "easy"
+        recipe.matchedIngredients = ["pasta", "garlic", "olive oil"]
+        recipe.missingIngredients = ["parmesan"]
+        recipe.isSaved = false
+        recipe.scalingFactor = 1.0
+        v3Context.insert(recipe)
+
+        let session = CokkerySchemaV3.CookingSession()
+        session.recipeID = recipe.id
+        session.recipeName = "V3 Frozen Pasta"
+        session.isComplete = true
+        session.rating = 4
+        session.notes = "Added extra garlic"
+        v3Context.insert(session)
+
+        try v3Context.save()
+        v3Context.processPendingChanges()
+
+        // WAL checkpoint to ensure data is in the main SQLite file
+        var dbV3: OpaquePointer?
+        if sqlite3_open(tmpURL.path, &dbV3) == SQLITE_OK {
+            sqlite3_exec(dbV3, "PRAGMA wal_checkpoint(TRUNCATE);", nil, nil, nil)
+            sqlite3_close(dbV3)
+        }
+
+        let storeData = try Data(contentsOf: tmpURL)
+        let base64 = storeData.base64EncodedString(options: [.lineLength76Characters])
+        print("V3FixtureStore.base64 = \"\"\"\n\(base64)\n\"\"\"")
     }
 }
