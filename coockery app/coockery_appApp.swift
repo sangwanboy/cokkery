@@ -24,6 +24,12 @@ struct coockery_appApp: App {
         Task { @MainActor in
             LiveActivityService.shared.dismissOrphanActivities()
         }
+        #if DEBUG
+        // UI-test hook: skip onboarding so tests land directly on the Home tab.
+        if ProcessInfo.processInfo.arguments.contains("-CKDebugSkipOnboarding") {
+            EquipmentPreferences.shared.hasOnboarded = true
+        }
+        #endif
     }
 
     var body: some Scene {

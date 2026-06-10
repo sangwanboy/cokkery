@@ -104,5 +104,13 @@ ensure_file(tests_grp, 'MigrationTests.swift', test, :source)
 # WP6-fix — remove V1FixtureCaptureTest.swift from pbxproj (one-time capture helper, now deleted)
 remove_file(tests_grp, 'V1FixtureCaptureTest.swift', test)
 
+# WP7 — View-model unit tests + skip-mechanism fix + @Suite(.serialized) on VertexAuthTests
+# HomeViewModelTests, RecipeChatViewModelTests, CookingViewModelTests: live-API VM tests
+# (VertexAuthTests and ChatViewModelTests are already wired; their in-place edits need no new
+# pbxproj entry — only the three new files need wiring)
+%w[HomeViewModelTests RecipeChatViewModelTests CookingViewModelTests].each do |n|
+  ensure_file(tests_grp, "#{n}.swift", test, :source)
+end
+
 proj.save
 puts 'Saved.'

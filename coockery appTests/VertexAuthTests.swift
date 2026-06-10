@@ -122,6 +122,7 @@ private func makeStubSession() -> URLSession {
 // MARK: - VertexAuthTests
 
 @MainActor
+@Suite(.serialized)
 struct VertexAuthTests {
 
     // Seed + teardown helpers (called manually per test — Swift Testing has no setUp/tearDown).

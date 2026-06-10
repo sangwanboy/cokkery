@@ -6,9 +6,10 @@ import Foundation
 
 /// Returns true if the device/simulator has a Vertex service-account credential seeded
 /// in Keychain (either by the bundled seed on first app launch, or manually via Settings).
-/// Tests that require live Gemini calls should call XCTSkipUnless(quickNetworkAvailable())
+/// Nonisolated so it can be called from @Test(.enabled(if:)) trait expressions, which are
+/// evaluated in a synchronous nonisolated context at test-discovery time.
+/// Tests that require live Gemini calls should use @Test(.enabled(if: quickNetworkAvailable()))
 /// to skip gracefully in CI / offline environments.
-@MainActor
 func quickNetworkAvailable() -> Bool {
     // Two conditions must hold:
     // 1. A service-account JSON exists in Keychain (auth can succeed).

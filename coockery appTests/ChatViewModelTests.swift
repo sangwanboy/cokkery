@@ -41,9 +41,8 @@ struct ChatViewModelTests {
         #expect(vm.messages.isEmpty)
     }
 
-    @Test func sendPreservesUserAssistantOrdering() async throws {
-        let hasNetwork = quickNetworkAvailable()
-        try XCTSkipUnless(hasNetwork, "Skipped: no Vertex credentials or no network")
+    @Test(.enabled(if: quickNetworkAvailable()))
+    func sendPreservesUserAssistantOrdering() async throws {
         let vm = makeVM()
         vm.send("Why this step?")
         // Wait up to 15 s for the assistant message to stream in.
@@ -56,9 +55,8 @@ struct ChatViewModelTests {
         #expect(vm.messages[1].role == .assistant)
     }
 
-    @Test func sendAppendsStreamedContentToAssistantMessage() async throws {
-        let hasNetwork = quickNetworkAvailable()
-        try XCTSkipUnless(hasNetwork, "Skipped: no Vertex credentials or no network")
+    @Test(.enabled(if: quickNetworkAvailable()))
+    func sendAppendsStreamedContentToAssistantMessage() async throws {
         let vm = makeVM()
         vm.send("What should I look for here?")
         // Stream up to 20 s.

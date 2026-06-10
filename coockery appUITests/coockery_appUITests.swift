@@ -6,9 +6,28 @@ final class coockery_appUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    // MARK: - Skip guard for Live-API UI tests
+    //
+    // These three tests require:
+    //   (a) A Vertex service-account JSON at /tmp/vertex-sa.json (seeded by CI / the owner's
+    //       dev machine before the run), AND
+    //   (b) The launch argument -CKDebugSeedSAJSONPath /tmp/vertex-sa.json, which the tests
+    //       add themselves.
+    //
+    // If /tmp/vertex-sa.json doesn't exist (e.g. a fresh simulator checkout with no credentials),
+    // the tests call this helper and throw XCTSkip so they report as SKIPPED rather than FAILED.
+    // The non-network testTabBarNavigation is NOT gated behind this check.
+    private func skipIfNoCredentialFile(file: StaticString = #file, line: UInt = #line) throws {
+        guard FileManager.default.fileExists(atPath: "/tmp/vertex-sa.json") else {
+            throw XCTSkip("Skipped: /tmp/vertex-sa.json not present — live Gemini credentials required")
+        }
+    }
+
     @MainActor
     func testFullCookingFlow() throws {
+        try skipIfNoCredentialFile()
         let app = XCUIApplication()
+        app.launchArguments += ["-CKDebugSkipOnboarding"]
         app.launch()
 
         // Step 1: Home screen
@@ -82,9 +101,11 @@ final class coockery_appUITests: XCTestCase {
     ///   3. Asserts the Suggestions screen appears with real recipes within a generous window.
     @MainActor
     func testLiveGeminiSmoke() throws {
+        try skipIfNoCredentialFile()
         let app = XCUIApplication()
         // The SA JSON path is expected at /tmp/vertex-sa.json — set up by the harness before running.
         app.launchArguments += [
+            "-CKDebugSkipOnboarding",
             "-CKDebugSeedSAJSONPath", "/tmp/vertex-sa.json",
             "-CKDebugForceLive"
         ]
@@ -122,8 +143,10 @@ final class coockery_appUITests: XCTestCase {
     /// Gemini returns doesn't have a photo-check step), the test logs and continues.
     @MainActor
     func testLiveFullJourney() throws {
+        try skipIfNoCredentialFile()
         let app = XCUIApplication()
         app.launchArguments += [
+            "-CKDebugSkipOnboarding",
             "-CKDebugSeedSAJSONPath", "/tmp/vertex-sa.json",
             "-CKDebugForceLive",
             "-CKDebugCaptureImagePath", "/tmp/test-ingredients.jpg",
@@ -302,10 +325,15 @@ final class coockery_appUITests: XCTestCase {
     @MainActor
     func testTabBarNavigation() throws {
         let app = XCUIApplication()
+        // Skip onboarding so the Home tab is visible from launch.
+        app.launchArguments += ["-CKDebugSkipOnboarding"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Cook"].waitForExistence(timeout: 10))
+        // Wait for the splash to clear and the Home title ("Cook") to appear.
+        XCTAssertTrue(app.staticTexts["Cook"].waitForExistence(timeout: 15),
+                      "Home title 'Cook' not found — splash did not clear or onboarding was not skipped")
 
-        for tab in ["Saved", "History", "Profile", "Home"] {
+        // Tab labels as declared in RootTabView: "Home", "Favorites", "History", "Profile".
+        for tab in ["Favorites", "History", "Profile", "Home"] {
             let button = app.buttons[tab]
             XCTAssertTrue(button.waitForExistence(timeout: 3), "Tab '\(tab)' not found")
             button.tap()
