@@ -302,7 +302,7 @@ struct RecipePreviewView: View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(step.order)")
                 .font(AppFont.text(13, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(AppColor.textOnAccent)
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(AppColor.accent))
             VStack(alignment: .leading, spacing: 3) {
