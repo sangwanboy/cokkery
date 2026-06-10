@@ -200,9 +200,11 @@ final class CookingViewModel {
             parsedTimerOffer = nil
             return
         }
+        let expectedIndex = currentStepIndex
         Task { [weak self] in
             guard let self else { return }
             let result = await TimerParseService.parse(self.currentStep.instruction)
+            guard self.currentStepIndex == expectedIndex else { return }
             self.parsedTimerOffer = result
         }
     }
