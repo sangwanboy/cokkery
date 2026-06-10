@@ -3,6 +3,7 @@ import SwiftData
 import SwiftUI
 import Observation
 
+@MainActor
 @Observable
 final class AppEnvironment {
     private(set) var apiClient: AIClientProtocol

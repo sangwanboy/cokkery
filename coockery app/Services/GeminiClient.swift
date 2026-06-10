@@ -12,10 +12,12 @@ final class GeminiClient: AIClientProtocol {
     private let endpointHost = "aiplatform.googleapis.com"
     private let location = "global"
 
+    @MainActor
     init(auth: VertexAuth? = nil, session: URLSession = .shared, grounding: EpicureGrounding = .shared) {
-        // `auth` must be created on the main actor (it's @MainActor), so accept an injected one
-        // for tests and fall back to `.shared` at first use otherwise.
-        self.auth = auth ?? MainActor.assumeIsolated { VertexAuth.shared }
+        // `auth` is @MainActor; annotating init @MainActor lets us reference VertexAuth.shared directly
+        // without assumeIsolated. The class itself is NOT @MainActor so it can witness the synchronous
+        // chatStream protocol requirement without a concurrency conformance error under Swift 6.
+        self.auth = auth ?? VertexAuth.shared
         self.session = session
         self.grounding = grounding
     }
