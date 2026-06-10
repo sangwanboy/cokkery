@@ -297,11 +297,10 @@ struct HomeView: View {
     }
 
     private func suggestWithItem(_ item: PantryItem) {
-        // Pre-seed the suggestion flow with this single ingredient as a detected ingredient.
-        // Routes into the existing RecipeChatView via the ingredients entry path.
+        // Open RecipeChatView directly via ChatPayload — do NOT write to vm.detectedIngredients,
+        // which would clobber the camera-scan UserDefaults buffer used by PantryView's
+        // "Add from last photo" banner.
         let ingredient = IngredientDTO(name: item.name, confidence: 1.0)
-        if vm == nil { vm = HomeViewModel(env: env) }
-        vm?.detectedIngredients = [ingredient]
         DispatchQueue.main.async {
             chatPayload = ChatPayload(entry: .ingredients([ingredient]))
         }
