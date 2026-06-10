@@ -101,5 +101,8 @@ end
 ensure_file(root_group['Models'], 'ChatRole.swift', app, :source)
 ensure_file(tests_grp, 'MigrationTests.swift', test, :source)
 
+# WP6-fix — remove V1FixtureCaptureTest.swift from pbxproj (one-time capture helper, now deleted)
+remove_file(tests_grp, 'V1FixtureCaptureTest.swift', test)
+
 proj.save
 puts 'Saved.'

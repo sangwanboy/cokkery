@@ -91,6 +91,10 @@ final class AppEnvironment {
             try? fm.copyItem(at: URL(fileURLWithPath: storeURL.path + suffix),
                              to: URL(fileURLWithPath: backup.path + suffix))
         }
+        // Only delete the original store if the primary backup file was actually written.
+        // A failed copy (e.g., out of disk space) must not silently wipe the only copy of
+        // the user's data.
+        guard fm.fileExists(atPath: backup.path) else { return }
         for suffix in ["", "-wal", "-shm"] {                                 // delete corrupt store so recreate succeeds
             try? fm.removeItem(at: URL(fileURLWithPath: storeURL.path + suffix))
         }
