@@ -213,5 +213,16 @@ ensure_file(pantry_grp, 'ShoppingListView.swift', app, :source)
 
 ensure_file(tests_grp, 'ShoppingStoreTests.swift', test, :source)
 
+# ---- D2: Dinner Planning ----
+ensure_file(services, 'DinnerPlanStore.swift', app, :source)
+ensure_file(services, 'CalendarService.swift', app, :source)
+ensure_file(viewmodels, 'DinnerPlanningViewModel.swift', app, :source)
+
+home_grp = root_group['Views']['Home']
+ensure_file(home_grp, 'DinnerPlanningView.swift', app, :source)
+
+ensure_file(tests_grp, 'DinnerPlanStoreTests.swift', test, :source)
+ensure_file(tests_grp, 'DinnerPlanningViewModelTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

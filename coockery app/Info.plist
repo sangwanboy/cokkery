@@ -71,5 +71,7 @@
 	<string>Cokkery uses your microphone to hear voice commands while you cook — "next step", "start timer", and more. Microphone audio is processed on this device and is never stored or sent anywhere.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Cokkery listens for simple cooking commands — "next step", "pause timer" — so you can keep your hands free while cooking. All speech recognition happens on your device.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Cokkery adds a reminder to your calendar when you plan a dinner, so you know when to start cooking. Cokkery never reads your existing calendar events.</string>
 </dict>
 </plist>

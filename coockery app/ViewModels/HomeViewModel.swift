@@ -71,7 +71,15 @@ final class HomeViewModel {
             recipesByID: recipesByIDForContext
         )
         let pantryClause = PantryService.shared.pantryClause(items: pantryItemsForContext)
-        return PromptContext(tasteClause: tasteClause, pantryClause: pantryClause)
+        var planningClause: String? = nil
+        if let todaysPlan = DinnerPlanStore.shared.todaysPlan {
+            let safeName = StringSanitizer.clean(todaysPlan.recipeName, maxLen: 64)
+            planningClause = "The user has already planned \(safeName) for tonight."
+        } else if let tomorrowsPlan = DinnerPlanStore.shared.tomorrowsPlan {
+            let safeName = StringSanitizer.clean(tomorrowsPlan.recipeName, maxLen: 64)
+            planningClause = "The user has already planned \(safeName) for tomorrow night."
+        }
+        return PromptContext(tasteClause: tasteClause, pantryClause: pantryClause, planningClause: planningClause)
     }
 
     /// Second half: kick off recipe suggestions for whatever ingredients are currently in

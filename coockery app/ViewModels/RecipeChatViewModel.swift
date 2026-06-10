@@ -106,7 +106,15 @@ final class RecipeChatViewModel {
         let byID = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
         let tasteClause = TasteProfileService.shared.tasteClause(sessions: sessions, recipesByID: byID)
         let pantryClause = PantryService.shared.pantryClause(items: pantryItems)
-        return PromptContext(tasteClause: tasteClause, pantryClause: pantryClause)
+        var planningClause: String? = nil
+        if let todaysPlan = DinnerPlanStore.shared.todaysPlan {
+            let safeName = StringSanitizer.clean(todaysPlan.recipeName, maxLen: 64)
+            planningClause = "The user has already planned \(safeName) for tonight."
+        } else if let tomorrowsPlan = DinnerPlanStore.shared.tomorrowsPlan {
+            let safeName = StringSanitizer.clean(tomorrowsPlan.recipeName, maxLen: 64)
+            planningClause = "The user has already planned \(safeName) for tomorrow night."
+        }
+        return PromptContext(tasteClause: tasteClause, pantryClause: pantryClause, planningClause: planningClause)
     }
 
     /// Turn 0 — call the proven one-shot endpoints (`suggestRecipesForDish` /

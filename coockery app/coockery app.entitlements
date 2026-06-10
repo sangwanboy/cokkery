@@ -2,9 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- Track D (rank 18) will add:
-         <key>com.apple.developer.eventkit-write</key>
-         <true/>
-    -->
+    <!-- No special entitlement required for EKEventStore write-only calendar access.
+         requestWriteOnlyAccessToEventsWithCompletion (iOS 17+) is governed by
+         NSCalendarsWriteOnlyAccessUsageDescription in Info.plist only. -->
 </dict>
 </plist>

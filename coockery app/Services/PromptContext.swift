@@ -10,7 +10,11 @@ struct PromptContext {
     var tasteClause: String?
     /// Pantry clause from PantryService (C3). Lists non-depleted items, use-soon prefix.
     var pantryClause: String?
-    // Track D: var weekPlanningClause: String?   — reserved, not yet used
+    /// Planning clause (D2): one sentence noting today's or tomorrow's planned dinner,
+    /// sanitized via StringSanitizer. Injected into suggestRecipes so the suggestion
+    /// list can gently vary from tonight's plan. Small, optional, ≤20 words.
+    /// Example: "The user has already planned Chicken Tikka Masala for tonight."
+    var planningClause: String?
 
     static let empty = PromptContext()
 }

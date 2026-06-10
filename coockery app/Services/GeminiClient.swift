@@ -53,8 +53,9 @@ final class GeminiClient: AIClientProtocol {
         let pairingClause = grounding.facts(forIngredients: ingredients.map(\.name))
         let tasteContext = context.tasteClause.map { "\($0) " } ?? ""
         let pantryContext = context.pantryClause.map { "\($0) " } ?? ""
+        let planningContext = context.planningClause.map { "\($0) " } ?? ""
         let system = """
-        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) \(pairingClause) \(tasteContext)\(pantryContext)Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) \(pairingClause) \(tasteContext)\(pantryContext)\(planningContext)Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
         {
           "ingredients": ["onion", "tomato"],

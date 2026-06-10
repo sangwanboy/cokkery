@@ -19,6 +19,8 @@ struct HomeView: View {
     @State private var chatPayload: ChatPayload?
     @State private var showSettings = false
     @State private var showAllRecipes = false
+    @State private var showDinnerPlanning = false
+    @State private var dinnerPlanStore = DinnerPlanStore.shared
     /// Controls the ingredient-verification sheet that appears between analyze and suggest.
     @State private var showVerification = false
     /// Long-press a recipe → opens full-screen preview.
@@ -58,6 +60,11 @@ struct HomeView: View {
                     titleBlock
                     if let session = resumableSession {
                         resumeCard(session: session)
+                            .padding(.horizontal, AppSpacing.edge)
+                            .padding(.top, 16)
+                    }
+                    if let todaysPlan = dinnerPlanStore.todaysPlan {
+                        todaysPlanChip(plan: todaysPlan)
                             .padding(.horizontal, AppSpacing.edge)
                             .padding(.top, 16)
                     }
@@ -187,6 +194,10 @@ struct HomeView: View {
                 onClose: { activeSession = nil }
             )
         }
+        .sheet(isPresented: $showDinnerPlanning) {
+            DinnerPlanningView()
+                .presentationDetents([.large])
+        }
         .sheet(isPresented: $showSettings) {
             ProfileView()
                 .overlay(alignment: .topTrailing) {
@@ -297,6 +308,54 @@ struct HomeView: View {
         }
     }
 
+    private func todaysPlanChip(plan: PlannedDinner) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "calendar.badge.checkmark")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(AppColor.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tonight's dinner")
+                    .font(AppFont.text(12, weight: .medium))
+                    .foregroundStyle(AppColor.textMuted)
+                Text(plan.recipeName)
+                    .font(AppFont.text(14, weight: .semibold))
+                    .foregroundStyle(AppColor.textPrimary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Text("Cook →")
+                .font(AppFont.text(13, weight: .semibold))
+                .foregroundStyle(AppColor.accent)
+        }
+        .padding(14)
+        .background(AppColor.backgroundElevated)
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            // Look up the saved Recipe model by ID for the cook flow.
+            if let recipe = allRecipes.first(where: { $0.id == plan.recipeID }) {
+                activeSession = ActiveSession(
+                    recipe: RecipeDTO(from: recipe),
+                    heroImageData: recipe.heroImageData
+                )
+            } else {
+                // Recipe was deleted — use minimal RecipeDTO from plan metadata.
+                let dto = RecipeDTO(
+                    id: plan.recipeID,
+                    name: plan.recipeName,
+                    summary: "",
+                    totalMinutes: plan.totalMinutes,
+                    difficulty: .easy,
+                    matchedIngredients: [],
+                    missingIngredients: []
+                )
+                activeSession = ActiveSession(recipe: dto, heroImageData: nil)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Tonight's dinner: \(plan.recipeName). Tap to start cooking.")
+    }
+
     private func suggestWithItem(_ item: PantryItem) {
         // Open RecipeChatView directly via ChatPayload — do NOT write to vm.detectedIngredients,
         // which would clobber the camera-scan UserDefaults buffer used by PantryView's
@@ -329,8 +388,26 @@ struct HomeView: View {
     }
 
     private var topBar: some View {
-        HStack {
+        HStack(spacing: 8) {
             Spacer()
+            Button { showDinnerPlanning = true } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(AppColor.textPrimary)
+                        .frame(width: 36, height: 36)
+                        .glassEffect(.regular, in: Circle())
+                    if dinnerPlanStore.todaysPlan != nil {
+                        Circle()
+                            .fill(AppColor.accent)
+                            .frame(width: 8, height: 8)
+                            .offset(x: 4, y: -4)
+                    }
+                }
+            }
+            .accessibilityLabel(dinnerPlanStore.todaysPlan != nil
+                ? "Plan dinners — dinner planned tonight"
+                : "Plan dinners")
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 16, weight: .medium))
