@@ -8,6 +8,9 @@ struct SavedRecipesView: View {
     private var saved: [Recipe]
     /// All sessions — used to look up best rating for each saved recipe (B1).
     @Query private var allSessions: [CookingSession]
+    /// Active pantry items — passed to RecipePreviewView to compute truly missing ingredients (D1).
+    @Query(filter: #Predicate<PantryItem> { !$0.isDepleted }, sort: \PantryItem.addedAt, order: .forward)
+    private var activePantryItems: [PantryItem]
 
     @State private var previewPayload: RecipePreviewPayload?
     @State private var cookingPayload: RecipePreviewPayload?
@@ -156,7 +159,8 @@ struct SavedRecipesView: View {
                         cookingPayload = p
                         pendingRecipe = nil
                     }
-                }
+                },
+                activePantryItems: activePantryItems
             )
         }
         .fullScreenCover(item: $cookingPayload) { p in

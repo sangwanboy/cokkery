@@ -13,6 +13,7 @@ struct PantryView: View {
 
     @State private var showAddSheet = false
     @State private var editingItem: PantryItem? = nil
+    @State private var shoppingStore = ShoppingStore.shared
 
     // "Add from last capture" seeds from WP8's UserDefaults buffer
     private var lastCaptureItems: [PantryItem] {
@@ -98,6 +99,29 @@ struct PantryView: View {
                 }
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        ShoppingListView()
+                    } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "cart")
+                                .font(.system(size: 18, weight: .medium))
+                                .foregroundStyle(AppColor.textPrimary)
+                            if shoppingStore.unboughtCount > 0 {
+                                Text("\(min(shoppingStore.unboughtCount, 99))")
+                                    .font(AppFont.text(9, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 4)
+                                    .padding(.vertical, 2)
+                                    .background(AppColor.accent, in: Capsule())
+                                    .offset(x: 8, y: -6)
+                            }
+                        }
+                    }
+                    .accessibilityLabel(shoppingStore.unboughtCount > 0
+                        ? "Shopping list, \(shoppingStore.unboughtCount) items"
+                        : "Shopping list")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showAddSheet = true

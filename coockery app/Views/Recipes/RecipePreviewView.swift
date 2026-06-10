@@ -15,8 +15,12 @@ struct RecipePreviewView: View {
     /// Optional callback to persist the chosen scalingFactor to the @Model Recipe.
     /// For B1 this is display-only; the hook is in place for future wiring.
     var onScaleChanged: ((Double) -> Void)? = nil
+    /// Active (non-depleted) pantry items — used to compute truly missing ingredients
+    /// and seed the shopping list. Pass from any call site that has a @Query on PantryItem.
+    var activePantryItems: [PantryItem] = []
 
     @State private var scaleFactor: Double = 1.0
+    @State private var addedToList: Bool = false
 
     var body: some View {
         GeometryReader { geo in
@@ -333,6 +337,31 @@ struct RecipePreviewView: View {
             provenanceFooter
                 .padding(.horizontal, AppSpacing.edge)
                 .padding(.top, 12)
+            if !trulyMissingIngredients.isEmpty {
+                Button {
+                    let entries = trulyMissingIngredients.map {
+                        ShoppingEntry(
+                            name: $0.prefix(1).uppercased() + $0.dropFirst(),
+                            source: .recipe,
+                            sourceRecipeID: recipe.id
+                        )
+                    }
+                    ShoppingStore.shared.addAll(entries)
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    addedToList = true
+                } label: {
+                    Label(addedToList ? "Added to list" : "Add missing to list",
+                          systemImage: addedToList ? "checkmark.circle.fill" : "cart.badge.plus")
+                        .font(AppFont.text(14, weight: .medium))
+                        .foregroundStyle(addedToList ? AppColor.textMuted : AppColor.accent)
+                }
+                .disabled(addedToList)
+                .accessibilityLabel(addedToList
+                    ? "Missing ingredients already added to shopping list"
+                    : "Add \(trulyMissingIngredients.count) missing ingredients to shopping list")
+                .padding(.horizontal, AppSpacing.edge)
+                .padding(.top, 8)
+            }
             PrimaryButton(
                 "Start cooking",
                 trailingText: "→",
@@ -346,6 +375,18 @@ struct RecipePreviewView: View {
     }
 
     // MARK: - Helpers
+
+    /// Ingredients from this recipe that are not covered by the active pantry.
+    /// Reuses RecipeDTO.isAlmostThereWith logic — does NOT duplicate the computation.
+    private var trulyMissingIngredients: [String] {
+        let activeNames = Set(activePantryItems.map { $0.name.lowercased() })
+        return recipe.missingIngredients.filter { ingredient in
+            let lower = ingredient.lowercased()
+            return !activeNames.contains(where: { active in
+                lower.contains(active) || active.contains(lower)
+            })
+        }
+    }
 
     private var sortedSteps: [CookingStepDTO] {
         recipe.steps.sorted(by: { $0.order < $1.order })

@@ -248,7 +248,8 @@ struct HomeView: View {
                             heroImageData: p.imageData
                         )
                     }
-                }
+                },
+                activePantryItems: allPantryItems
             )
         }
     }

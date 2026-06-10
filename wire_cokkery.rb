@@ -205,5 +205,13 @@ ensure_file(pantry_views, 'PantryDepletionView.swift', app, :source)
 # C3: PantryContextTests
 ensure_file(tests_grp, 'PantryContextTests.swift', test, :source)
 
+# ---- D1: Shopping List ----
+ensure_file(services, 'ShoppingStore.swift', app, :source)
+
+pantry_grp = root_group['Views']['Pantry']
+ensure_file(pantry_grp, 'ShoppingListView.swift', app, :source)
+
+ensure_file(tests_grp, 'ShoppingStoreTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'
