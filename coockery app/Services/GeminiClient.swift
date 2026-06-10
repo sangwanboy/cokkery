@@ -5,20 +5,19 @@ import Foundation
 /// Uses two models on the `global` endpoint:
 /// - `gemini-3.1-flash-image-preview` — recipe-suggestion JSON + hero dish image generation
 /// - `gemini-3.1-flash-lite`          — ingredient detection, doneness check, streaming chat
-///
-/// The class name is kept as `LiveClaudeAPIClient` so AppEnvironment + existing references compile;
-/// it can be renamed in a follow-up cleanup.
-final class LiveClaudeAPIClient: AIClientProtocol {
+final class GeminiClient: AIClientProtocol {
     private let auth: VertexAuth
     private let session: URLSession
+    private let grounding: EpicureGrounding
     private let endpointHost = "aiplatform.googleapis.com"
     private let location = "global"
 
-    init(auth: VertexAuth? = nil, session: URLSession = .shared) {
+    init(auth: VertexAuth? = nil, session: URLSession = .shared, grounding: EpicureGrounding = .shared) {
         // `auth` must be created on the main actor (it's @MainActor), so accept an injected one
         // for tests and fall back to `.shared` at first use otherwise.
         self.auth = auth ?? MainActor.assumeIsolated { VertexAuth.shared }
         self.session = session
+        self.grounding = grounding
     }
 
     // MARK: - Public surface
@@ -39,7 +38,7 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         guard let jsonString = JSONExtract.firstBlock(in: text),
               let jsonData = jsonString.data(using: .utf8),
               let payload = try? JSONDecoder().decode(IngredientListPayload.self, from: jsonData) else {
-            throw ClaudeAPIError.parsing("ingredient list — raw: \(text.prefix(140))")
+            throw AIClientError.parsing("ingredient list — raw: \(text.prefix(140))")
         }
         return payload.ingredients.map { IngredientDTO(name: $0.name, confidence: $0.confidence ?? 0.7) }
     }
@@ -49,8 +48,9 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
             "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
         } ?? ""
+        let pairingClause = grounding.facts(forIngredients: ingredients.map(\.name))
         let system = """
-        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. Given a list of ingredients the user has on hand, suggest 3 to 5 realistic recipes they can make right now (allowing 2-4 missing pantry items). \(equipmentClause) \(pairingClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
         {
           "ingredients": ["onion", "tomato"],
@@ -86,12 +86,12 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         let text = resp.combinedText
         guard let jsonString = JSONExtract.firstBlock(in: text),
               let jsonData = jsonString.data(using: .utf8) else {
-            throw ClaudeAPIError.parsing("recipe list (no JSON found in: \(text.prefix(140)))")
+            throw AIClientError.parsing("recipe list (no JSON found in: \(text.prefix(140)))")
         }
         do {
             return try JSONDecoder().decode(RecipeListPayload.self, from: jsonData).recipes
         } catch {
-            throw ClaudeAPIError.parsing("recipe list: \(error.localizedDescription)")
+            throw AIClientError.parsing("recipe list: \(error.localizedDescription)")
         }
     }
 
@@ -99,8 +99,9 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
             "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
         } ?? ""
+        let pairingClause = grounding.facts(forDish: dishName)
         let system = """
-        You are a cooking assistant. The user wants to cook a specific dish: "\(dishName)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(equipmentClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. The user wants to cook a specific dish: "\(dishName)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(equipmentClause) \(pairingClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
         {
           "ingredients": [],
@@ -138,12 +139,12 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         let text = resp.combinedText
         guard let jsonString = JSONExtract.firstBlock(in: text),
               let jsonData = jsonString.data(using: .utf8) else {
-            throw ClaudeAPIError.parsing("recipe list for dish (no JSON found in: \(text.prefix(140)))")
+            throw AIClientError.parsing("recipe list for dish (no JSON found in: \(text.prefix(140)))")
         }
         do {
             return try JSONDecoder().decode(RecipeListPayload.self, from: jsonData).recipes
         } catch {
-            throw ClaudeAPIError.parsing("recipe list for dish: \(error.localizedDescription)")
+            throw AIClientError.parsing("recipe list for dish: \(error.localizedDescription)")
         }
     }
 
@@ -164,10 +165,22 @@ final class LiveClaudeAPIClient: AIClientProtocol {
             anchor = "The user is exploring — no specific dish or ingredient list yet. Help them decide what to cook."
         }
 
+        // Ingredient list is the reliable grounding signal; fall back to the dish noun.
+        let pairingClause: String = {
+            if !context.ingredients.isEmpty {
+                let s = grounding.facts(forIngredients: context.ingredients.map(\.name))
+                if !s.isEmpty { return s }
+            }
+            if let dish = context.dish, !dish.isEmpty { return grounding.facts(forDish: dish) }
+            return ""
+        }()
+
         let system = """
         You are a warm, practical chef helping the user choose a dish via a chat conversation. \(equipmentClause)
 
         \(anchor)
+
+        \(pairingClause)
 
         Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
@@ -226,13 +239,13 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         let text = resp.combinedText
         guard let jsonString = JSONExtract.firstBlock(in: text),
               let jsonData = jsonString.data(using: .utf8) else {
-            throw ClaudeAPIError.parsing("recipe chat (no JSON in: \(text.prefix(200)))")
+            throw AIClientError.parsing("recipe chat (no JSON in: \(text.prefix(200)))")
         }
         do {
             let payload = try JSONDecoder().decode(RecipeChatReplyPayload.self, from: jsonData)
             return RecipeChatReply(reply: payload.reply, recipes: payload.recipes)
         } catch {
-            throw ClaudeAPIError.parsing("recipe chat: \(error.localizedDescription)")
+            throw AIClientError.parsing("recipe chat: \(error.localizedDescription)")
         }
     }
 
@@ -258,7 +271,7 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         guard let jsonString = JSONExtract.firstBlock(in: text),
               let jsonData = jsonString.data(using: .utf8),
               let dto = try? JSONDecoder().decode(DonenessResultDTO.self, from: jsonData) else {
-            throw ClaudeAPIError.parsing("doneness verdict — raw: \(text.prefix(140))")
+            throw AIClientError.parsing("doneness verdict — raw: \(text.prefix(140))")
         }
         return dto.toResult()
     }
@@ -293,22 +306,25 @@ final class LiveClaudeAPIClient: AIClientProtocol {
                     let urlReq = try await self.makeRequest(model: model, body: req, streaming: true)
                     let (bytes, response) = try await self.session.bytes(for: urlReq)
                     guard let http = response as? HTTPURLResponse else {
-                        throw ClaudeAPIError.invalidResponse
+                        throw AIClientError.invalidResponse
                     }
                     guard (200..<300).contains(http.statusCode) else {
                         var body = ""
                         for try await line in bytes.lines { body += line; if body.count > 800 { break } }
-                        continuation.finish(throwing: ClaudeAPIError.httpError(status: http.statusCode, body: body))
+                        continuation.finish(throwing: AIClientError.httpError(status: http.statusCode, body: body))
                         return
                     }
+                    var streamUsage: GeminiResponse.Usage?
                     for try await line in bytes.lines {
                         guard line.hasPrefix("data: ") else { continue }
                         let payload = String(line.dropFirst("data: ".count))
                         if payload == "[DONE]" { break }
+                        if let u = GeminiSSE.usage(fromDataLine: payload) { streamUsage = u }
                         if let delta = GeminiSSE.textDelta(fromDataLine: payload) {
                             continuation.yield(delta)
                         }
                     }
+                    await UsageMeter.shared.record(model: model.rawValue, usage: streamUsage)
                     continuation.finish()
                 } catch {
                     continuation.finish(throwing: error)
@@ -348,16 +364,18 @@ final class LiveClaudeAPIClient: AIClientProtocol {
     private func callNonStreaming(model: GeminiModel, request: GeminiRequest) async throws -> GeminiResponse {
         let urlReq = try await makeRequest(model: model, body: request, streaming: false)
         let (data, response) = try await session.data(for: urlReq)
-        guard let http = response as? HTTPURLResponse else { throw ClaudeAPIError.invalidResponse }
+        guard let http = response as? HTTPURLResponse else { throw AIClientError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else {
             let bodyStr = String(data: data, encoding: .utf8) ?? ""
-            throw ClaudeAPIError.httpError(status: http.statusCode, body: bodyStr)
+            throw AIClientError.httpError(status: http.statusCode, body: bodyStr)
         }
         do {
-            return try JSONDecoder().decode(GeminiResponse.self, from: data)
+            let decoded = try JSONDecoder().decode(GeminiResponse.self, from: data)
+            await UsageMeter.shared.record(model: model.rawValue, usage: decoded.usageMetadata)
+            return decoded
         } catch {
             let snippet = String(data: data, encoding: .utf8)?.prefix(200) ?? ""
-            throw ClaudeAPIError.parsing("response decode: \(error.localizedDescription). raw: \(snippet)")
+            throw AIClientError.parsing("response decode: \(error.localizedDescription). raw: \(snippet)")
         }
     }
 
@@ -368,7 +386,7 @@ final class LiveClaudeAPIClient: AIClientProtocol {
         }
         let action = streaming ? "streamGenerateContent?alt=sse" : "generateContent"
         let urlString = "https://\(endpointHost)/v1beta1/projects/\(projectID)/locations/\(location)/publishers/google/models/\(model.rawValue):\(action)"
-        guard let url = URL(string: urlString) else { throw ClaudeAPIError.invalidResponse }
+        guard let url = URL(string: urlString) else { throw AIClientError.invalidResponse }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

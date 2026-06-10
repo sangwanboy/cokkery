@@ -55,7 +55,7 @@ struct OnboardingView: View {
                 .foregroundStyle(AppColor.textMuted)
                 .textCase(.uppercase)
                 .kerning(0.8)
-            Text("Cokkery")
+            Text("Cookery")
                 .font(AppFont.display(44, weight: .bold))
                 .foregroundStyle(AppColor.accent)
                 .kerning(-1)

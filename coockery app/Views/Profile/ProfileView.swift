@@ -8,6 +8,7 @@ struct ProfileView: View {
     @State private var showSaved = false
     @State private var soundService = TimerSoundService.shared
     @State private var prefs = EquipmentPreferences.shared
+    @State private var usage = UsageMeter.shared
     @State private var dinnerReminderOn = false
     @State private var dinnerReminderDenied = false
 
@@ -21,6 +22,7 @@ struct ProfileView: View {
                     .padding(.top, 12)
 
                 vertexCard
+                usageCard
                 equipmentCard
                 dinnerReminderCard
                 timerSoundCard
@@ -61,7 +63,7 @@ struct ProfileView: View {
             if dinnerReminderDenied {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(AppColor.error)
-                    Text("Notifications are off for Cokkery. Turn them on in iOS Settings to use this.")
+                    Text("Notifications are off for Cookery. Turn them on in iOS Settings to use this.")
                         .font(AppFont.footnote)
                         .foregroundStyle(AppColor.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -243,6 +245,66 @@ struct ProfileView: View {
             }
         }
         .cardStyle(padding: 16)
+    }
+
+    private var usageCard: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            Text("AI usage & cost").font(AppFont.headline).foregroundStyle(AppColor.textPrimary)
+            Text("Tokens counted from Gemini responses on this device. Cost is an estimate from editable rates — set them to your Vertex AI pricing for an accurate figure.")
+                .font(AppFont.footnote)
+                .foregroundStyle(AppColor.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(usage.estimatedCostUSD, format: .currency(code: "USD"))
+                    .font(AppFont.text(30, weight: .bold))
+                    .foregroundStyle(AppColor.textPrimary)
+                    .contentTransition(.numericText())
+                Text("est.").font(AppFont.footnote).foregroundStyle(AppColor.textMuted)
+            }
+            .padding(.top, 2)
+
+            VStack(spacing: 8) {
+                usageRow("Total tokens", usage.totalTokens.formatted())
+                usageRow("Input", usage.inputTokens.formatted())
+                usageRow("Output", usage.outputTokens.formatted())
+                usageRow("Requests", usage.requestCount.formatted())
+
+                if !usage.perModel.isEmpty {
+                    Rectangle().fill(AppColor.hairline).frame(height: 0.5).padding(.vertical, 2)
+                    ForEach(usage.perModel.sorted(by: { $0.key < $1.key }), id: \.key) { model, totals in
+                        usageRow(shortModelName(model), "\((totals.input + totals.output).formatted()) tok")
+                    }
+                }
+            }
+            .padding(.top, 2)
+
+            HStack {
+                Spacer()
+                GhostButton("Reset", tone: .accent) {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.spring(.init(duration: 0.3, bounce: 0.2))) { usage.reset() }
+                }
+            }
+        }
+        .cardStyle(padding: 16)
+    }
+
+    private func usageRow(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(AppFont.text(15, weight: .medium))
+                .foregroundStyle(AppColor.textMuted)
+            Spacer()
+            Text(value)
+                .font(AppFont.text(15, weight: .semibold).monospaced())
+                .foregroundStyle(AppColor.textPrimary)
+        }
+    }
+
+    /// "gemini-3.1-flash-lite" → "flash-lite" for a compact per-model row.
+    private func shortModelName(_ raw: String) -> String {
+        raw.replacingOccurrences(of: "gemini-3.1-", with: "")
     }
 
     private func saveVertex() {

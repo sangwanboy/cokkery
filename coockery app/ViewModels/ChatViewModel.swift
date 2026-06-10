@@ -72,7 +72,7 @@ final class ChatViewModel {
                     }
                 }
             } catch {
-                self.error = (error as? ClaudeAPIError)?.errorDescription ?? error.localizedDescription
+                self.error = (error as? AIClientError)?.errorDescription ?? error.localizedDescription
                 if let idx = messages.firstIndex(where: { $0.id == assistantID }) {
                     messages.remove(at: idx)
                 }

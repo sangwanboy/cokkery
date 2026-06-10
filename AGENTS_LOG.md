@@ -23,6 +23,67 @@ This file is a shared ledger across every Claude Code session that touches this 
 
 ## Session log
 
+### 2026-06-08 — Token counter + cost estimate in Settings (Claude Opus 4.8, 1M)
+
+**Goal:** Surface Gemini token usage and an estimated cost, using the token counts the API already returns.
+
+**What I did:**
+- Gemini responses already decode `usageMetadata` (`GeminiResponse.Usage`: prompt/candidates/total). Added [UsageMeter.swift](coockery%20app/Services/UsageMeter.swift) — a `@MainActor @Observable` singleton persisted in UserDefaults: cumulative input/output tokens, request count, per-model subtotals, and `estimatedCostUSD` from an **editable** USD-per-1M-token rate table (placeholders — Gemini-3.1 pricing isn't known, so the user must set real Vertex rates; UI labels it "est.").
+- Recording is centralized: `GeminiClient.callNonStreaming` records after each decode (covers 6 of 7 endpoints); the streaming `chatStream` captures usage from the final SSE chunk via a new `GeminiSSE.usage(fromDataLine:)` and records on finish. Both via `await UsageMeter.shared.record(...)` (compiles clean in Swift 5 mode).
+- Added an "AI usage & cost" card to [ProfileView.swift](coockery%20app/Views/Profile/ProfileView.swift): big estimated-cost figure, total/input/output/requests rows, per-model breakdown, and a Reset button.
+
+**Verification:** wired `UsageMeter.swift` into pbxproj via the xcodeproj gem → BUILD SUCCEEDED for device → installed + launched on iPhone.
+
+### 2026-06-08 — Rebrand display name Cokkery → Cookery (Claude Opus 4.8, 1M)
+
+**Goal:** User: "keep the app name cookery" — settle the stylized "Cokkery" on the correctly-spelled word.
+
+**What I did:** `CFBundleDisplayName` Cokkery → **Cookery**; updated all user-facing brand strings (splash wordmark, onboarding, profile copy, ChatDrawer, Siri/Shortcuts `IntentDescription`). Deliberately left internal identifiers (`CokkeryTabBar` type, `[CokkeryIntent]` log prefix, an `NSError` domain) and — importantly — the **bundle id `Atlas.coockery-app`** and the `coockery app` Xcode target name (App Store / provisioning identity; renaming is risky and out of scope). BUILD SUCCEEDED → installed + launched (display name verified as "Cookery" in the built bundle). Memory `app_identity` updated.
+
+### 2026-06-07 — Rename Claude-era types to honest Gemini/AIClient names (Claude Opus 4.8, 1M)
+
+**Goal:** The networking layer was misleadingly named after Claude/Anthropic even though it talks to Gemini — leftover scaffolding from before the Gemini-on-Vertex migration that was never cleaned up. User asked to fix the names.
+
+**What I did:** Renamed across all ~80 Swift files (null-delimited `find … -print0` + `sed` — note paths contain spaces, so an unquoted `for` loop silently no-ops):
+- `LiveClaudeAPIClient` → `GeminiClient` (the live Gemini client); file `LiveClaudeAPIClientStub.swift` → [GeminiClient.swift](coockery%20app/Services/GeminiClient.swift)
+- `ClaudeAPIError` → `AIClientError`; file `ClaudeAPIClient.swift` → [AIClient.swift](coockery%20app/Services/AIClient.swift)
+- Dropped the legacy `typealias ClaudeAPIClientProtocol = AIClientProtocol`; all call sites now use the real `AIClientProtocol`
+- Orphan files (on disk, NOT in pbxproj, excluded from build): `MockClaudeAPIClient.swift` → `MockAIClient.swift` (kept); **deleted `ClaudeAPISchema.swift`** — dead Anthropic Messages-API types (`ClaudeMessagesRequest`/`ClaudeSSEParser`/…) referenced by zero compiled files; its duplicate `RecipeListPayload`/`IngredientListPayload` already live in the compiled `GeminiAPISchema.swift`.
+
+**Project wiring:** updated the 2 compiled files' pbxproj filerefs via the `xcodeproj` gem (build-phase membership preserved); updated `project.yml` excludes (dropped the deleted schema, repointed the mock). pbxproj is the live source of truth — see [[homebrew-broken-xcodeproj-gem]] note in memory.
+
+**Verification:** `grep` confirms zero `Claude*` symbols remain in compiled code → BUILD SUCCEEDED for device → installed + launched on Tushar's iPhone (first launch hit `FBSOpenApplicationErrorDomain error 7` = device locked; succeeded on retry) → Epicure golden tests re-run on device to confirm no regression.
+
+### 2026-06-07 — Epicure on-device ingredient-pairing model + LLM grounding (Claude Opus 4.8, 1M)
+
+**Goal:** User pointed at the Epicure ingredient-embedding model (github.com/KAIKAKU-AI/epicure-mcp, the "~2MB model") and asked to (1) bundle it on-device and (2) "share this data with the LLM so it can be more accurate" — i.e. ground Gemini's recipe generation in real flavor-pairing data instead of letting it guess. Requested a Sonnet/Opus workflow ("mixture where it earns") and a direct build to the iPhone.
+
+**Design:** Ran a 7-agent Workflow — 4 Sonnet explorers (app AI layer, data models, build config, reverse-engineering Epicure's math) → Opus architect → Opus adversarial critic → Opus finalize. The critic caught 8 real defects (failable-init vs static-let mismatch, escaping-mmap-pointer UB, empty dish-path, global-percentile label saturation, a fabricated example) which were corrected against ground-truth values I re-derived independently from the source data.
+
+**What I did:**
+
+1. **Packed the data** — [build_epicure.py](build_epicure.py) reads the cloned Epicure source (`/tmp/epicure-mcp/data`), L2-normalizes the 1790×300 embeddings, and writes a 32-byte-header binary: embeddings + 36 named axis directions (17 `cf_*` flavor, 8 cuisine, 11 USDA) + p10/p90 + per-row meta. Output `coockery app/Resources/epicure.bin` (**2.199 MB**) + `epicure_index.json` (56 KB names/matcher sidecar). Self-check pins golden values (tomato·basil=0.2707, centroid flavors citrus/woody/savory, cuisine Mediterranean).
+
+2. **On-device engine** — [coockery app/Services/EpicurePairingService.swift](coockery%20app/Services/EpicurePairingService.swift). Failable `static let shared` (nil → grounding silently disabled). Validates MAGIC `EPIC`/version/byte-count, then **copies** the Float blocks out of the mmap into owned arrays (no escaping `baseAddress`). `pairingScore`/`neighbors`/`centroidFlavorAndCuisine` via Accelerate BLAS (`cblas_sdot`/`sgemv`/`saxpy`). Fuzzy resolver: normalize → de-pluralize (`-ies/-es/-s`) → modifier-strip (fresh/dried/ground…) → conservative word-overlap (Jaccard ≥ 0.5). Axis ranges derived from sidecar prefixes, not hardcoded.
+
+3. **Grounding builder** — [coockery app/Services/EpicureGrounding.swift](coockery%20app/Services/EpicureGrounding.swift). Turns scores into one advisory paragraph. **Per-query relative** pair ranking ("strongest pairing"/"also strong"/"moderate" from the set's own spread + raw score) — NOT global percentiles, which saturate at "very high" for every real recipe. Returns `""` on <2 resolved ingredients so prompts are byte-identical on a miss. `facts(forDish:)` only emits when the dish token genuinely resolves to an ingredient (no fabricated dish pairings).
+
+4. **Wired into Gemini** — [coockery app/Services/LiveClaudeAPIClientStub.swift](coockery%20app/Services/LiveClaudeAPIClientStub.swift). Added a `grounding` init param (defaults to `.shared`) and injected `pairingClause` into the `systemInstruction` of all three recipe paths: `suggestRecipes` (line ~53), `suggestRecipesForDish` (~103), `recipeChat` (below the anchor). Lands in `systemInstruction` only, never in `contents`; re-sent every chat turn so history-windowing never drops it. ~60–75 tokens.
+
+5. **Launch warm-up** — [coockery app/App/AppEnvironment.swift](coockery%20app/App/AppEnvironment.swift). `Task.detached` calls `pairingScore("tomato","basil")` at startup so the 2.2 MB block-copy + first BLAS page-in never hitches the first user recipe request.
+
+6. **Golden tests** — [coockery appTests/EpicureGroundingTests.swift](coockery%20appTests/EpicureGroundingTests.swift) (Swift Testing idiom). 6 tests pinning n/d/axisCount, tomato·basil≈0.27 & tomato·garlic≈0.45, centroid citrus/woody/savory + Mediterranean, plural/modifier resolution, and the grounding text. **All 6 passed running on the device.**
+
+7. **Project wiring** — Homebrew is dead on macOS 26.5 so xcodegen couldn't be installed; instead added the 5 files to the project with the `xcodeproj` Ruby gem (`gem install xcodeproj --user-install`) via [wire_epicure.rb](wire_epicure.rb) — generates valid UUIDs, no hand-edited pbxproj. The pbxproj is now the live source of truth (can't `xcodegen generate`).
+
+**Self-inflicted bug caught & fixed mid-build:** first build failed on `EpicurePairingService.swift:74` — used `UnsafeRawPointer.copyMemory(to:)` which doesn't exist; corrected to `UnsafeMutableRawPointer(dst).copyMemory(from: src, byteCount:)`.
+
+**Verification:** Python golden values matched source exactly → BUILD SUCCEEDED for device → epicure.bin/json confirmed inside the `.app` → installed + launched on Tushar's iPhone (UDID 00008150…) → all 6 on-device golden tests passed.
+
+**Open follow-up:** dish-name path (e.g. "carbonara") usually won't resolve against an *ingredient* vocabulary, so grounding there stays empty by design; could later ground the dish path off a recipe's generated ingredient list. Offered to the user; not yet requested.
+
+**Todo state:** all 4 tracked tasks complete (workflow design / pack binary / implement service+grounding / build+deploy).
+
 ### 2026-05-17 — Conversational recipe discovery: chat-with-cards replaces one-shot Suggestions (Claude Opus 4.7, 1M)
 
 **Goal:** User reported "searching a dish not working" and asked for a deeper change — both recipe-discovery flows (photo-ingredients and type-a-dish) should open a **chat-style experience** where the agent returns recipe cards inline alongside text replies, and the user can keep chatting to refine ("more vegetarian", "simpler", "skip the chili"). Also add a "Chat with the chef" entry on Home so users can start a chat without going through the camera sheet.

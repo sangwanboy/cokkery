@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Brief launch animation shown on cold launch.
-/// Renders the Cokkery wordmark + the pan-circle mark, animates them in, then calls `onFinish`.
+/// Renders the Cookery wordmark + the pan-circle mark, animates them in, then calls `onFinish`.
 /// Total runtime ~1.8s. Tap-to-skip is supported.
 struct SplashView: View {
     let onFinish: () -> Void
@@ -49,7 +49,7 @@ struct SplashView: View {
                 .scaleEffect(iconScale)
                 .opacity(iconOpacity)
 
-                Text("Cokkery")
+                Text("Cookery")
                     .font(AppFont.display(40, weight: .bold))
                     .foregroundStyle(AppColor.textPrimary)
                     .kerning(-1)
@@ -71,7 +71,7 @@ struct SplashView: View {
         .onTapGesture {
             onFinish()
         }
-        .accessibilityLabel("Cokkery")
+        .accessibilityLabel("Cookery")
         .onAppear { animateIn() }
     }
 

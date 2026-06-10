@@ -21,7 +21,7 @@ final class HeroImageBackfillService {
     /// view auto-rerender as images land.
     func backfillMissingImages(
         recipes: [Recipe],
-        client: ClaudeAPIClientProtocol,
+        client: AIClientProtocol,
         context: ModelContext
     ) {
         let missing = recipes.filter { $0.heroImageData == nil }

@@ -86,7 +86,7 @@ struct ToggleCookingTimerIntent: LiveActivityIntent {
 /// Foregrounds the app if it was backgrounded; cold-launches it if killed.
 struct OpenDonenessCheckIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Check in"
-    static var description = IntentDescription("Open Cokkery to check on your dish.")
+    static var description = IntentDescription("Open Cookery to check on your dish.")
     static var openAppWhenRun: Bool = true
 
     init() {}

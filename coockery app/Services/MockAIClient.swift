@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-final class MockClaudeAPIClient: ClaudeAPIClientProtocol {
+final class MockAIClient: AIClientProtocol {
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO] {
         try await Task.sleep(for: .milliseconds(700))
         return MockRecipes.detectedIngredients

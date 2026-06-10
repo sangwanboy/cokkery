@@ -188,7 +188,7 @@ final class RecipeChatViewModel {
 
     private func appendError(_ error: Error) {
         let detail: String
-        if let api = error as? ClaudeAPIError {
+        if let api = error as? AIClientError {
             detail = api.errorDescription ?? error.localizedDescription
         } else {
             detail = error.localizedDescription

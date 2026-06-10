@@ -145,6 +145,16 @@ enum GeminiSSE {
         let joined = chunks.joined()
         return joined.isEmpty ? nil : joined
     }
+
+    /// Parse a `data: {...}` payload and return its `usageMetadata` if present (Gemini
+    /// sends token counts on the final streamed chunk).
+    static func usage(fromDataLine line: String) -> GeminiResponse.Usage? {
+        guard let data = line.data(using: .utf8),
+              let resp = try? JSONDecoder().decode(GeminiResponse.self, from: data) else {
+            return nil
+        }
+        return resp.usageMetadata
+    }
 }
 
 // MARK: - Recipe / ingredient JSON contracts

@@ -26,8 +26,7 @@ targets:
       - path: "coockery app"
         excludes:
           - "Info.plist"
-          - "Services/MockClaudeAPIClient.swift"
-          - "Services/ClaudeAPISchema.swift"
+          - "Services/MockAIClient.swift"
     info:
       path: "coockery app/Info.plist"
     settings:

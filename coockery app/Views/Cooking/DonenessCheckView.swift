@@ -183,7 +183,7 @@ struct DonenessCheckView: View {
                 result = r
                 phase = .verdict
             } catch {
-                phase = .error((error as? ClaudeAPIError)?.errorDescription ?? error.localizedDescription)
+                phase = .error((error as? AIClientError)?.errorDescription ?? error.localizedDescription)
             }
         }
     }

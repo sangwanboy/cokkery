@@ -246,7 +246,7 @@ struct ChatDrawer: View {
 
     private var defaultGreeting: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Cokkery")
+            Text("Cookery")
                 .font(AppFont.text(9, weight: .bold))
                 .foregroundStyle(AppColor.accent)
                 .textCase(.uppercase)

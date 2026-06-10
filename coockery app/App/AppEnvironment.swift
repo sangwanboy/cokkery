@@ -5,12 +5,12 @@ import Observation
 
 @Observable
 final class AppEnvironment {
-    private(set) var apiClient: ClaudeAPIClientProtocol
+    private(set) var apiClient: AIClientProtocol
 
     let keychain = KeychainService.shared
 
     init() {
-        self.apiClient = LiveClaudeAPIClient()
+        self.apiClient = GeminiClient()
 
         // Auto-seed from bundle — convenience for personal device installs.
         // If Keychain has no SA JSON yet and the app bundle contains a credentials file,
@@ -22,6 +22,12 @@ final class AppEnvironment {
         // sidestepping the iOS clipboard paste-permission prompt.
         Self.applyDebugLaunchSeed(env: self)
         #endif
+
+        // Warm the on-device pairing model off the main actor so the 2.2 MB block-copy
+        // + first BLAS page-in never hitches the first recipe request.
+        Task.detached(priority: .utility) {
+            _ = EpicurePairingService.shared?.pairingScore("tomato", "basil")
+        }
     }
 
     /// One-time seed from a JSON file shipped inside the app bundle. Looks for

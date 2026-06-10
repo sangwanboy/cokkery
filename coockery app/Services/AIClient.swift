@@ -1,8 +1,6 @@
 import Foundation
 
-/// Generic cooking-assistant client. Mock and live (Gemini) implementations both conform.
-/// The legacy name `ClaudeAPIClientProtocol` is kept as a typealias to avoid touching call sites
-/// during the Gemini migration; new code should reference `AIClientProtocol`.
+/// Generic cooking-assistant client. The mock and the live Gemini client both conform.
 protocol AIClientProtocol {
     func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO]
     func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO]
@@ -18,12 +16,9 @@ protocol AIClientProtocol {
 
     /// Optional: generate a photorealistic hero image of the finished dish.
     /// Returns the raw image bytes (PNG or JPEG). Implementations that don't support image gen
-    /// should throw `ClaudeAPIError.parsing("image generation not supported")` or similar.
+    /// should throw `AIClientError.parsing("image generation not supported")` or similar.
     func generateDishImage(recipe: RecipeDTO) async throws -> Data
 }
-
-// Back-compat alias so existing call sites referring to ClaudeAPIClientProtocol still compile.
-typealias ClaudeAPIClientProtocol = AIClientProtocol
 
 struct ChatTurn: Hashable {
     let role: ChatRole
@@ -61,7 +56,7 @@ struct RecipeChatReply {
     let recipes: [RecipeDTO]
 }
 
-enum ClaudeAPIError: LocalizedError {
+enum AIClientError: LocalizedError {
     case missingAPIKey
     case invalidResponse
     case httpError(status: Int, body: String)

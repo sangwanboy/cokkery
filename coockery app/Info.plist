@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cokkery</string>
+	<string>Cookery</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -20,36 +20,30 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-
-	<!-- App Transport Security: allow standard HTTPS (Gemini, image CDNs).
-	     No global insecure exception — Apple rejects apps with that. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
 	</dict>
-
-	<!-- Camera: ingredient capture is the headline feature (home screen CTA). -->
 	<key>NSCameraUsageDescription</key>
 	<string>Cokkery uses your camera to recognize the ingredients in front of you so it can suggest recipes you can actually make.</string>
-
-	<!-- Photo library: lets people pick a photo of their fridge/pantry instead of using the camera. -->
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo of your ingredients and Cokkery will suggest recipes you can cook from them.</string>
-
-	<!-- Local network: rejected by App Store if used without declaring. We don't currently use
-	     Bonjour, but Live Activities + remote model inference can occasionally trigger
-	     reachability checks. Declaring with a clear reason is safer than omitting. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Cokkery uses your network only to fetch recipe suggestions — never to discover devices.</string>
-
-	<!-- Export compliance: app uses ONLY Apple-provided cryptography (HTTPS, Keychain, no
-	     custom crypto). Declaring false skips the manual export compliance form per upload. -->
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
-
-	<!-- Portrait-only — clears the build warning and matches the design (all screens are
-	     vertical). To support iPad rotation later, add the landscape entries. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of your ingredients and Cokkery will suggest recipes you can cook from them.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>processing</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleDarkContent</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -60,25 +54,6 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-
-	<!-- Modern launch screen (iOS 14+). Empty dict = solid color from asset catalog +
-	     status bar. No more LaunchScreen.storyboard required. -->
-	<key>UILaunchScreen</key>
-	<dict>
-		<key>UIColorName</key>
-		<string>LaunchBackground</string>
-	</dict>
-
-	<!-- Status bar style: dark content on the warm cream background. -->
-	<key>UIStatusBarStyle</key>
-	<string>UIStatusBarStyleDarkContent</string>
-
-	<!-- Background modes: required so a Live Activity can keep updating cooking step
-	     timers while the user is on the lock screen / using another app. -->
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>processing</string>
 	</array>
 </dict>
 </plist>

@@ -42,7 +42,7 @@ final class RecipeImageService {
     /// the same `display.id` are coalesced (no-op while one is in flight).
     func enqueue(
         for display: RecipeDisplay,
-        client: ClaudeAPIClientProtocol,
+        client: AIClientProtocol,
         context: ModelContext
     ) {
         guard !inFlight.contains(display.id) else { return }
@@ -66,7 +66,7 @@ final class RecipeImageService {
     /// Bulk variant — kicks off requests for any displays that have no image yet.
     func enqueueAll(
         _ displays: [RecipeDisplay],
-        client: ClaudeAPIClientProtocol,
+        client: AIClientProtocol,
         context: ModelContext
     ) {
         for display in displays {
@@ -78,7 +78,7 @@ final class RecipeImageService {
     /// Resets failed state and starts fresh from attempt 1, bypassing the dedup guard.
     func retry(
         for display: RecipeDisplay,
-        client: ClaudeAPIClientProtocol,
+        client: AIClientProtocol,
         context: ModelContext
     ) {
         inFlight.insert(display.id)
@@ -90,7 +90,7 @@ final class RecipeImageService {
 
     private func run(
         display: RecipeDisplay,
-        client: ClaudeAPIClientProtocol,
+        client: AIClientProtocol,
         context: ModelContext,
         attempt: Int
     ) async {
@@ -111,7 +111,7 @@ final class RecipeImageService {
         } catch {
             let detail: String
             let isRateLimit: Bool
-            if case let ClaudeAPIError.httpError(status, body) = error {
+            if case let AIClientError.httpError(status, body) = error {
                 detail = "HTTP \(status): \(body.prefix(400))"
                 isRateLimit = (status == 429)
             } else {
