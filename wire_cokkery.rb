@@ -169,5 +169,8 @@ ensure_file(history_grp, 'SessionDetailSheet.swift', app, :source)
 ensure_file(services, 'TasteProfileService.swift', app, :source)
 ensure_file(tests_grp, 'TasteProfileServiceTests.swift', test, :source)
 
+# ---- B3 ----
+ensure_file(tests_grp, 'HistorySearchTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'
