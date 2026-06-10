@@ -85,4 +85,65 @@ final class NotificationService {
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
         return pending.contains { $0.identifier == Self.dinnerReminderID }
     }
+
+    // MARK: - Pantry expiry warnings (C2)
+
+    /// Schedule morning (9am) expiry warnings for pantry items expiring within 2 days.
+    /// Capped at 3 scheduled notifications at once — the rest are badges only (visible via
+    /// the aging tier badge in PantryView). Cancels any previously scheduled pantry-expiry
+    /// notifications before rescheduling.
+    /// Call from PantryView.onAppear and after any pantry mutation.
+    ///
+    /// Copy policy: "Use soon," never "Expires today" — these are heuristics, not guarantees.
+    func schedulePantryExpiryWarnings(items: [PantryItem]) async {
+        guard await ensureAuthorization() else { return }
+        let center = UNUserNotificationCenter.current()
+
+        // Cancel all existing pantry-expiry notifications first
+        let pending = await center.pendingNotificationRequests()
+        let pantryIDs = pending.filter { $0.identifier.hasPrefix("ck.pantry.expiry.") }.map(\.identifier)
+        center.removePendingNotificationRequests(withIdentifiers: pantryIDs)
+
+        // Find items expiring within 2 days, sorted by urgency
+        let calendar = Calendar.current
+        let urgentItems = items
+            .filter { item in
+                guard !item.isDepleted, let days = item.daysUntilExpiry else { return false }
+                return days >= 0 && days <= 2
+            }
+            .sorted { ($0.daysUntilExpiry ?? Int.max) < ($1.daysUntilExpiry ?? Int.max) }
+            .prefix(3)   // cap at 3
+
+        for item in urgentItems {
+            let content = UNMutableNotificationContent()
+            content.title = "Use soon: \(item.name)"
+            content.body = "It's been in your pantry a while. Tap for recipe ideas."
+            content.sound = .none  // silent — informational only, not urgent
+
+            // Schedule for 9am today if before 9am, otherwise skip (item expires soon enough)
+            var components = calendar.dateComponents([.year, .month, .day], from: .now)
+            components.hour = 9
+            components.minute = 0
+            components.second = 0
+            guard let fireDate = calendar.date(from: components),
+                  fireDate.timeIntervalSinceNow > 0 else { continue }
+            let trigger = UNCalendarNotificationTrigger(
+                dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate),
+                repeats: false
+            )
+            let request = UNNotificationRequest(
+                identifier: "ck.pantry.expiry.\(item.id.uuidString)",
+                content: content,
+                trigger: trigger
+            )
+            try? await center.add(request)
+        }
+    }
+
+    /// Cancel all pantry-expiry notifications for a depleted or deleted item.
+    func cancelPantryExpiryNotification(for item: PantryItem) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: ["ck.pantry.expiry.\(item.id.uuidString)"]
+        )
+    }
 }

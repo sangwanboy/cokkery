@@ -50,7 +50,7 @@ struct SessionDetailSheet: View {
                     .font(AppFont.text(14, weight: .regular))
                     .foregroundStyle(AppColor.textPrimary)
                     .frame(minHeight: 80)
-                    .padding(10)
+                    .padding(AppSpacing.sm)
                     .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityLabel("Cook notes")
                     .accessibilityHint("What you'd change next time")

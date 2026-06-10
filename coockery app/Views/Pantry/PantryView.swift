@@ -87,6 +87,16 @@ struct PantryView: View {
                 }
             }
             .navigationTitle("Pantry")
+            .onAppear {
+                Task {
+                    await NotificationService.shared.schedulePantryExpiryWarnings(items: activeItems)
+                }
+            }
+            .onChange(of: activeItems.count) { _, _ in
+                Task {
+                    await NotificationService.shared.schedulePantryExpiryWarnings(items: activeItems)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -170,6 +180,7 @@ struct PantryView: View {
     private func deplete(_ item: PantryItem) {
         item.isDepleted = true
         item.depletedAt = .now
+        NotificationService.shared.cancelPantryExpiryNotification(for: item)
         save(context)
     }
 

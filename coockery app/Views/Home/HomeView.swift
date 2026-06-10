@@ -6,6 +6,8 @@ struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Recipe.createdAt, order: .reverse) private var allRecipes: [Recipe]
     @Query(filter: #Predicate<CookingSession> { $0.isComplete == false && $0.endedAt == nil }, sort: \CookingSession.startedAt, order: .reverse) private var activeSessions: [CookingSession]
+    @Query(filter: #Predicate<PantryItem> { !$0.isDepleted }, sort: \PantryItem.addedAt, order: .forward)
+    private var allPantryItems: [PantryItem]
 
     @State private var vm: HomeViewModel?
     @State private var showCamera = false
@@ -39,6 +41,15 @@ struct HomeView: View {
         Array(allRecipes.prefix(6))
     }
 
+    private var useItUpItems: [PantryItem] {
+        allPantryItems
+            .filter { $0.category != .pantryStaple && $0.estimatedExpiryDate != nil }
+            .sorted { ($0.daysUntilExpiry ?? Int.max) < ($1.daysUntilExpiry ?? Int.max) }
+            .prefix(3)
+            .filter { ($0.daysUntilExpiry ?? Int.max) <= 7 }  // only show if within 1 week
+            .map { $0 }
+    }
+
     var body: some View {
         ZStack {
             ScrollView {
@@ -47,6 +58,11 @@ struct HomeView: View {
                     titleBlock
                     if let session = resumableSession {
                         resumeCard(session: session)
+                            .padding(.horizontal, AppSpacing.edge)
+                            .padding(.top, 16)
+                    }
+                    if !useItUpItems.isEmpty {
+                        useItUpSection
                             .padding(.horizontal, AppSpacing.edge)
                             .padding(.top, 16)
                     }
@@ -238,6 +254,58 @@ struct HomeView: View {
     }
 
     // MARK: - Components
+
+    @ViewBuilder
+    private var useItUpSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Use it up")
+                    .font(AppFont.text(15, weight: .semibold))
+                    .foregroundStyle(AppColor.textPrimary)
+                Spacer()
+            }
+            ForEach(useItUpItems) { item in
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.name)
+                            .font(AppFont.text(14, weight: .medium))
+                            .foregroundStyle(AppColor.textPrimary)
+                        if let label = item.agingLabel {
+                            Text(label)
+                                .font(AppFont.text(12, weight: .regular))
+                                .foregroundStyle(item.agingColor)
+                        }
+                    }
+                    Spacer()
+                    Button {
+                        suggestWithItem(item)
+                    } label: {
+                        Text("Suggest")
+                            .font(AppFont.text(13, weight: .semibold))
+                            .foregroundStyle(AppColor.accent)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .glassEffect(.regular.tint(AppColor.accent.opacity(0.12)), in: Capsule())
+                    }
+                    .accessibilityLabel("Suggest recipes using \(item.name)")
+                }
+                .padding(12)
+                .background(AppColor.backgroundElevated)
+                .clipShape(RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous))
+            }
+        }
+    }
+
+    private func suggestWithItem(_ item: PantryItem) {
+        // Pre-seed the suggestion flow with this single ingredient as a detected ingredient.
+        // Routes into the existing RecipeChatView via the ingredients entry path.
+        let ingredient = IngredientDTO(name: item.name, confidence: 1.0)
+        if vm == nil { vm = HomeViewModel(env: env) }
+        vm?.detectedIngredients = [ingredient]
+        DispatchQueue.main.async {
+            chatPayload = ChatPayload(entry: .ingredients([ingredient]))
+        }
+    }
 
     private var analyzeOverlay: some View {
         ZStack {

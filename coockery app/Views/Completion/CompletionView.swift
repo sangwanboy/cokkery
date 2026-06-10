@@ -177,8 +177,8 @@ struct CompletionView: View {
                 TextField("Add a note (optional)", text: $pendingNotes)
                     .font(AppFont.text(14, weight: .regular))
                     .foregroundStyle(AppColor.textPrimary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, AppSpacing.smPlus)
+                    .padding(.vertical, AppSpacing.sm)
                     .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 10))
                     .onSubmit { persistRatingAndNotes() }
                     .onChange(of: pendingNotes) { _, _ in persistRatingAndNotes() }
