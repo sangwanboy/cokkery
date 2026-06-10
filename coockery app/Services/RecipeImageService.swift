@@ -106,7 +106,7 @@ final class RecipeImageService {
             if let existing = try? context.fetch(descriptor).first,
                existing.heroImageData == nil {
                 existing.heroImageData = data
-                try? context.save()
+                save(context)
             }
         } catch {
             let detail: String

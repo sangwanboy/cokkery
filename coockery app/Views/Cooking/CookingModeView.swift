@@ -22,13 +22,13 @@ struct CookingModeView: View {
                 content(vm: vm)
                     .onChange(of: vm.currentStepIndex) { _, newIndex in
                         session?.currentStepIndex = newIndex
-                        try? context.save()
+                        save(context)
                     }
                     .onChange(of: vm.showCompletion) { _, isComplete in
                         if isComplete {
                             session?.isComplete = true
                             session?.endedAt = .now
-                            try? context.save()
+                            save(context)
                         }
                     }
             } else {
@@ -77,9 +77,10 @@ struct CookingModeView: View {
 
     private func persistOrResumeSession() {
         let recipeID = recipe.id
-        // Resume an existing incomplete session for THIS recipe if one exists.
+        // Resume an existing in-progress session for THIS recipe if one exists.
+        // Abandoned sessions (endedAt != nil) are NOT resumed — they already ended.
         let descriptor = FetchDescriptor<CookingSession>(
-            predicate: #Predicate { $0.recipeID == recipeID && $0.isComplete == false }
+            predicate: #Predicate { $0.recipeID == recipeID && $0.isComplete == false && $0.endedAt == nil }
         )
         if let existing = try? context.fetch(descriptor).first {
             session = existing
@@ -89,7 +90,7 @@ struct CookingModeView: View {
                recipeModel.heroImageData == nil,
                let data = heroImageData {
                 recipeModel.heroImageData = data
-                try? context.save()
+                save(context)
             }
             if let vm = vm {
                 let target = min(max(0, existing.currentStepIndex), vm.sortedSteps.count - 1)
@@ -97,16 +98,16 @@ struct CookingModeView: View {
             }
             return
         }
-        // Abandon any OTHER stale incomplete sessions (different recipes) — otherwise the Home
-        // "Resume cooking" card piles up. We mark them complete with endedAt = now so they
-        // appear in History as quick attempts, not as live sessions.
+        // Abandon any OTHER stale in-progress sessions (different recipes) — otherwise the Home
+        // "Resume cooking" card piles up. Only set endedAt, leave isComplete = false so they
+        // appear in History as abandoned (amber "Paused" pill) rather than forged completions.
         let staleDescriptor = FetchDescriptor<CookingSession>(
-            predicate: #Predicate { $0.isComplete == false }
+            predicate: #Predicate { $0.isComplete == false && $0.endedAt == nil }
         )
         if let stale = try? context.fetch(staleDescriptor) {
             for s in stale {
-                s.isComplete = true
                 s.endedAt = .now
+                // isComplete stays false — status computed prop will return .abandoned
             }
         }
         // Persist the Recipe itself if it isn't already in the store — otherwise the resume-card
@@ -125,7 +126,7 @@ struct CookingModeView: View {
         }
         let new = CookingSession(recipeID: recipe.id, recipeName: recipe.name)
         context.insert(new)
-        try? context.save()
+        save(context)
         session = new
     }
 

@@ -160,12 +160,12 @@ final class TimerService {
 
     private func scheduleNotification() {
         guard let fire = fireDate else { return }
-        let stepLabel: String? = nil
+        let label = activityStepLabel
         Task { @MainActor in
             await NotificationService.shared.scheduleTimerEnd(
                 identifier: notificationID,
                 fireDate: fire,
-                stepLabel: stepLabel
+                stepLabel: label
             )
         }
     }

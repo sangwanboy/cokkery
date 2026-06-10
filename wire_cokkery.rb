@@ -118,5 +118,26 @@ end
 # IngredientVerificationView.swift, ConnectivityMonitor.swift,
 # HomeViewModelTests.swift (extended with offline + persistence tests).
 
+# WP9 — Core-loop UX triage B: chat/preview/trust + save() helper + reset banner
+# New files wired to app target:
+#   PersistenceSave.swift (Services group) — save() helper replacing 14 try? save() sites
+#   FlowLayout.swift (DesignSystem group) — consolidated from deleted RecipeSuggestionsView
+# Deleted from app target:
+#   RecipeSuggestionsView.swift (Views/Recipes group) — superseded by RecipeChatView
+# In-place edits (no new pbxproj entries needed):
+#   RecipeChatView.swift, RecipeChatViewModel.swift, RecipePreviewView.swift,
+#   CookingModeView.swift, CookingSession.swift, HomeView.swift, HistoryView.swift,
+#   TimerService.swift, RootTabView.swift, CompletionView.swift,
+#   SavedRecipesView.swift, RecipeImageService.swift,
+#   RecipeChatViewModelTests.swift, CookingViewModelTests.swift
+
+ensure_file(services, 'PersistenceSave.swift', app, :source)
+
+designsystem = root_group['DesignSystem']
+ensure_file(designsystem, 'FlowLayout.swift', app, :source)
+
+views_recipes = root_group['Views']['Recipes']
+remove_file(views_recipes, 'RecipeSuggestionsView.swift', app)
+
 proj.save
 puts 'Saved.'

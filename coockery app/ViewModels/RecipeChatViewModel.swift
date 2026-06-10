@@ -142,6 +142,8 @@ final class RecipeChatViewModel {
     /// Enqueue image gen for a new batch of cards AND watch them to completion so
     /// `isGeneratingImages` flips back to false once every card has either landed an
     /// image or exhausted its retries (`display.imageFailed`).
+    /// A 30s hard deadline prevents the flag from staying true indefinitely if the
+    /// RecipeImageService's retry backoff schedule extends beyond the wait.
     private func kickOffImageGen(for displays: [RecipeDisplay]) {
         guard !displays.isEmpty else { return }
         isGeneratingImages = true
@@ -149,12 +151,23 @@ final class RecipeChatViewModel {
         Task { @MainActor in
             // Poll every 300ms — cheap, only runs while a batch is in flight (~7-15s total
             // for 3-5 cards with the 1100ms global throttle).
+            let deadline = Date.now.addingTimeInterval(30)
             while displays.contains(where: { $0.imageData == nil && !$0.imageFailed }) {
+                if Date.now >= deadline {
+                    // 30s hard cap — image gen is still in flight but we stop blocking the UI.
+                    // The user can retry individual cards via the "Retry photo" pill.
+                    self.imageGenTimedOut = true
+                    break
+                }
                 try? await Task.sleep(for: .milliseconds(300))
             }
             self.isGeneratingImages = false
         }
     }
+
+    /// Set when the image-gen poll loop exits via the 30s deadline rather than completion.
+    /// Surfaced by the view as an inline "Photos still loading" note (see WP9 spec).
+    private(set) var imageGenTimedOut: Bool = false
 
     /// Build the `ChatTurn` array for Gemini. Skips opener / error rows, summarizes
     /// recipe-bearing assistant turns to a single line so we don't re-send full JSON

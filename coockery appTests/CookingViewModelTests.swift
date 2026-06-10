@@ -68,6 +68,29 @@ struct CookingViewModelTests {
         #expect(!recipe.matchedIngredients.isEmpty, "matchedIngredients should be present")
         #expect(!recipe.missingIngredients.isEmpty, "missingIngredients should be present")
     }
+
+    // MARK: - CookingSession.status tests (WP9)
+
+    @Test func sessionStatusInProgress() {
+        let s = CookingSession(recipeID: UUID(), recipeName: "Test")
+        // isComplete=false, endedAt=nil → .inProgress
+        #expect(s.status == .inProgress)
+    }
+
+    @Test func sessionStatusAbandoned() {
+        let s = CookingSession(recipeID: UUID(), recipeName: "Test")
+        s.endedAt = .now
+        // isComplete=false, endedAt!=nil → .abandoned
+        #expect(s.status == .abandoned)
+    }
+
+    @Test func sessionStatusDone() {
+        let s = CookingSession(recipeID: UUID(), recipeName: "Test")
+        s.isComplete = true
+        s.endedAt = .now
+        // isComplete=true → .done (regardless of endedAt)
+        #expect(s.status == .done)
+    }
 }
 
 // MARK: - Local cooking stub (used only by this test file)

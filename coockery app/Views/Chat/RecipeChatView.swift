@@ -61,7 +61,7 @@ struct RecipeChatView: View {
                     Spacer()
                 }
                 if !connectivity.isOnline { offlineBanner }
-                if vm?.isReplying == false, vm?.isGeneratingImages == true {
+                if vm?.isReplying == false, vm?.isGeneratingImages == true || vm?.imageGenTimedOut == true {
                     generatingPhotosHint
                 }
                 if pendingImageJPEG != nil {
@@ -109,7 +109,7 @@ struct RecipeChatView: View {
                 onToggleFavorite: {
                     if let m = model {
                         m.isSaved.toggle()
-                        try? modelContext.save()
+                        save(modelContext)
                     } else {
                         // Recipe wasn't persisted yet — insert as favorited so the heart
                         // sticks across sessions.
@@ -117,7 +117,7 @@ struct RecipeChatView: View {
                         new.isSaved = true
                         new.heroImageData = payload.imageData
                         modelContext.insert(new)
-                        try? modelContext.save()
+                        save(modelContext)
                     }
                 },
                 onStartCooking: {
@@ -129,7 +129,27 @@ struct RecipeChatView: View {
                 }
             )
         }
-        .preferredColorScheme(.light)
+    }
+
+    /// Set of saved recipe IDs built from the @Query result — used to drive `isFavorite`
+    /// per card without passing the full array into each RecipeCard.
+    private var savedRecipeIDs: Set<UUID> {
+        Set(allRecipes.filter { $0.isSaved }.map { $0.id })
+    }
+
+    /// Toggle favorite state for a recipe card inside the chat. If the Recipe is already
+    /// persisted, toggle its `isSaved`. Otherwise insert it as favorited.
+    private func toggleFavorite(display: RecipeDisplay) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        if let existing = allRecipes.first(where: { $0.id == display.recipe.id }) {
+            existing.isSaved.toggle()
+        } else {
+            let model = Recipe(dto: display.recipe)
+            model.isSaved = true
+            model.heroImageData = display.imageData
+            modelContext.insert(model)
+        }
+        save(modelContext)
     }
 
     private func makeViewModel() -> RecipeChatViewModel {
@@ -238,7 +258,7 @@ struct RecipeChatView: View {
                             display: display,
                             gradient: RecipeGradient.forIndex(idx),
                             isBestMatch: idx == 0,
-                            isFavorite: false,
+                            isFavorite: savedRecipeIDs.contains(display.recipe.id),
                             onTap: {
                                 previewPayload = RecipePreviewPayload(
                                     recipe: display.recipe,
@@ -246,7 +266,9 @@ struct RecipeChatView: View {
                                     gradient: RecipeGradient.forIndex(idx)
                                 )
                             },
-                            onToggleFavorite: {},
+                            onToggleFavorite: {
+                                toggleFavorite(display: display)
+                            },
                             onRetryImage: {
                                 RecipeImageService.shared.retry(
                                     for: display,
@@ -325,16 +347,26 @@ struct RecipeChatView: View {
     }
 
     /// Small status hint shown above the input bar while hero images for the latest reply
-    /// are still generating. The send button is disabled during this window — the hint
-    /// tells the user why, so the dimmed button doesn't look broken.
+    /// are still generating, or when the 30s deadline was hit. The send button is disabled
+    /// during the generating window — the hint tells the user why.
     private var generatingPhotosHint: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-                .progressViewStyle(.circular)
-                .controlSize(.small)
-            Text("Loading photos for these recipes…")
-                .font(AppFont.text(12, weight: .medium))
-                .foregroundStyle(AppColor.textMuted)
+        let timedOut = vm?.imageGenTimedOut == true && vm?.isGeneratingImages == false
+        return HStack(spacing: 8) {
+            if timedOut {
+                Image(systemName: "photo.badge.exclamationmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(AppColor.textMuted)
+                Text("Photos still loading — tap \"Retry photo\" on any card.")
+                    .font(AppFont.text(12, weight: .medium))
+                    .foregroundStyle(AppColor.textMuted)
+            } else {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .controlSize(.small)
+                Text("Loading photos for these recipes…")
+                    .font(AppFont.text(12, weight: .medium))
+                    .foregroundStyle(AppColor.textMuted)
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, AppSpacing.edge)
@@ -418,6 +450,7 @@ struct RecipeChatView: View {
     private var canSend: Bool {
         let hasText = !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasImage = pendingImageJPEG != nil
+        // After the 30s timeout `isGeneratingImages` is false, so the send button re-enables.
         let agentBusy = (vm?.isReplying == true) || (vm?.isGeneratingImages == true)
         return (hasText || hasImage) && !agentBusy
     }

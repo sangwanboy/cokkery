@@ -130,7 +130,7 @@ struct HistoryView: View {
                 onToggleFavorite: {
                     if let r = pendingRecipe {
                         r.isSaved.toggle()
-                        try? context.save()
+                        save(context)
                     }
                 },
                 onStartCooking: {

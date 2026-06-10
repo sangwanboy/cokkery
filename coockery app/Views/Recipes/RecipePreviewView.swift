@@ -41,7 +41,6 @@ struct RecipePreviewView: View {
                                 if !sortedSteps.isEmpty {
                                     stepsBlock
                                 }
-                                provenanceFooter
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, AppSpacing.edge)
@@ -260,13 +259,16 @@ struct RecipePreviewView: View {
     private var bottomBar: some View {
         VStack(spacing: 0) {
             Rectangle().fill(AppColor.hairline).frame(height: 0.5)
+            provenanceFooter
+                .padding(.horizontal, AppSpacing.edge)
+                .padding(.top, 12)
             PrimaryButton(
                 "Start cooking",
                 trailingText: "→",
                 action: onStartCooking
             )
             .padding(.horizontal, AppSpacing.edge)
-            .padding(.top, 12)
+            .padding(.top, 10)
             .padding(.bottom, 28)
         }
         .background(AppColor.background.ignoresSafeArea())

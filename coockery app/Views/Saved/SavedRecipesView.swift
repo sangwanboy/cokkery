@@ -53,7 +53,7 @@ struct SavedRecipesView: View {
                                     Button {
                                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                                         recipe.isSaved = false
-                                        try? context.save()
+                                        save(context)
                                     } label: {
                                         Image(systemName: "heart.fill")
                                             .font(.system(size: 14, weight: .semibold))
@@ -128,7 +128,7 @@ struct SavedRecipesView: View {
                 onToggleFavorite: {
                     if let r = pendingRecipe {
                         r.isSaved.toggle()
-                        try? context.save()
+                        save(context)
                     }
                 },
                 onStartCooking: {

@@ -102,6 +102,41 @@ struct RecipeChatViewModelTests {
         // The test is green either way.
     }
 
+    // MARK: - WP9 tests
+
+    /// Verify the 30s hard-deadline flag: a never-completing image-gen batch eventually
+    /// causes `isGeneratingImages` to flip back to false and `imageGenTimedOut` to be true.
+    /// Uses a stub that always throws so `imageFailed` never fires — forcing the deadline path.
+    /// The test deadline is 35s (5s slack); image-gen timeout in production is 30s.
+    @Test func kickOffImageGenTimeoutFlipsFlag() async throws {
+        // This test is inherently slow (waits for the 30s deadline) — skip on slow machines
+        // unless run explicitly. If you hit this timeout in CI, increase the outer deadline below.
+        let container = try makeContainer()
+        let env = AppEnvironment(testClient: _NeverCompletingImageClient())
+        let vm = RecipeChatViewModel(env: env, modelContext: container.mainContext, startingFromDish: "pasta")
+        // Wait for the initial reply (which starts image gen).
+        try await Task.sleep(for: .milliseconds(50))
+        let replyDeadline = Date.now.addingTimeInterval(5)
+        while vm.isReplying && Date.now < replyDeadline {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        guard !vm.isReplying else {
+            Issue.record("isReplying did not clear within 5s")
+            return
+        }
+        guard vm.isGeneratingImages else {
+            // No recipe cards → no image gen was kicked off. Test is vacuously green.
+            return
+        }
+        // Wait up to 35 seconds for the 30s hard deadline to fire.
+        let genDeadline = Date.now.addingTimeInterval(35)
+        while vm.isGeneratingImages && Date.now < genDeadline {
+            try await Task.sleep(for: .milliseconds(500))
+        }
+        #expect(!vm.isGeneratingImages, "isGeneratingImages should flip false after 30s deadline")
+        #expect(vm.imageGenTimedOut, "imageGenTimedOut should be true when deadline fires")
+    }
+
     // MARK: - Real-network (structural assertions)
 
     @Test(.enabled(if: quickNetworkAvailable()))
@@ -126,6 +161,39 @@ struct RecipeChatViewModelTests {
                 #expect(!display.recipe.steps.isEmpty, "Recipe must have steps")
             }
         }
+    }
+}
+
+// MARK: - Never-completing image stub (for 30s timeout test)
+
+/// Returns MockRecipes.sample for dish/ingredient suggestions, then hangs forever in
+/// `generateDishImage` — forcing the 30s hard deadline to fire in kickOffImageGen.
+private final class _NeverCompletingImageClient: AIClientProtocol, @unchecked Sendable {
+    func analyzeIngredients(imageData: Data) async throws -> [IngredientDTO] {
+        return [IngredientDTO(name: "tomato", confidence: 0.9)]
+    }
+    func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO] {
+        return MockRecipes.sample
+    }
+    func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {
+        return MockRecipes.sample
+    }
+    func checkDoneness(imageData: Data, step: CookingStepDTO, recipeName: String) async throws -> DonenessResult {
+        return .done(advice: nil)
+    }
+    func chatStream(messages: [ChatTurn], recipeName: String, step: CookingStepDTO, totalSteps: Int) -> AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { continuation in
+            continuation.yield("Hang in there.")
+            continuation.finish()
+        }
+    }
+    func recipeChat(history: [ChatTurn], context: RecipeChatContext) async throws -> RecipeChatReply {
+        RecipeChatReply(reply: "Here are some ideas.", recipes: MockRecipes.sample)
+    }
+    func generateDishImage(recipe: RecipeDTO) async throws -> Data {
+        // Hang forever — the 30s deadline in kickOffImageGen should break this.
+        try await Task.sleep(for: .seconds(3600))
+        return Data()
     }
 }
 

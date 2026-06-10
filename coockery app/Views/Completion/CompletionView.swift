@@ -146,7 +146,7 @@ struct CompletionView: View {
                 model.heroImageData = data
                 context.insert(model)
             }
-            try? context.save()
+            save(context)
         } catch {
             heroError = error.localizedDescription
             // Silent fallback to the gradient plate.
@@ -184,7 +184,7 @@ struct CompletionView: View {
             context.insert(recipeModel)
             saved = true
         }
-        try? context.save()
+        save(context)
     }
 }
 

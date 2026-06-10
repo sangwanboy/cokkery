@@ -5,7 +5,7 @@ struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
     @Query(sort: \Recipe.createdAt, order: .reverse) private var allRecipes: [Recipe]
-    @Query(filter: #Predicate<CookingSession> { $0.isComplete == false }, sort: \CookingSession.startedAt, order: .reverse) private var activeSessions: [CookingSession]
+    @Query(filter: #Predicate<CookingSession> { $0.isComplete == false && $0.endedAt == nil }, sort: \CookingSession.startedAt, order: .reverse) private var activeSessions: [CookingSession]
 
     @State private var vm: HomeViewModel?
     @State private var showCamera = false
@@ -220,7 +220,7 @@ struct HomeView: View {
                 onToggleFavorite: {
                     if let m = model {
                         m.isSaved.toggle()
-                        try? context.save()
+                        save(context)
                     }
                 },
                 onStartCooking: {
@@ -292,7 +292,7 @@ struct HomeView: View {
                 // disappears rather than leaving the user with a button that does nothing.
                 session.isComplete = true
                 session.endedAt = .now
-                try? context.save()
+                save(context)
             }
         } label: {
             HStack(spacing: 12) {
