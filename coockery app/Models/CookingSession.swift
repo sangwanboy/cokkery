@@ -12,6 +12,13 @@ final class CookingSession {
     var isComplete: Bool
     // chatHistory relationship removed in V2 schema migration (ChatMessage @Model dropped)
 
+    /// 1–5 cook rating. nil = not yet rated. Set at the CompletionView moment.
+    var rating: Int?
+
+    /// Optional cook notes entered at CompletionView or edited later from HistoryView detail.
+    /// User-supplied text; must pass through StringSanitizer before any prompt injection.
+    var notes: String?
+
     init(
         id: UUID = UUID(),
         recipeID: UUID,
@@ -19,7 +26,9 @@ final class CookingSession {
         startedAt: Date = .now,
         endedAt: Date? = nil,
         currentStepIndex: Int = 0,
-        isComplete: Bool = false
+        isComplete: Bool = false,
+        rating: Int? = nil,
+        notes: String? = nil
     ) {
         self.id = id
         self.recipeID = recipeID
@@ -28,6 +37,8 @@ final class CookingSession {
         self.endedAt = endedAt
         self.currentStepIndex = currentStepIndex
         self.isComplete = isComplete
+        self.rating = rating
+        self.notes = notes
     }
 
     /// Computed-only status — no stored field, no migration.

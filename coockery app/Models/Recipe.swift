@@ -20,6 +20,9 @@ final class Recipe {
     @Relationship(deleteRule: .cascade) var steps: [CookingStep]
     var isSaved: Bool
     var createdAt: Date
+    /// Serving multiplier set from RecipePreviewView. Default 1.0 (unchanged).
+    /// Affects display-only quantity rendering; step instructions are NOT modified.
+    var scalingFactor: Double = 1.0
 
     var difficulty: RecipeDifficulty {
         get { RecipeDifficulty(rawValue: difficultyRaw) ?? .easy }
@@ -40,7 +43,8 @@ final class Recipe {
         missingIngredients: [String] = [],
         steps: [CookingStep] = [],
         isSaved: Bool = false,
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        scalingFactor: Double = 1.0
     ) {
         self.id = id
         self.name = name
@@ -53,6 +57,7 @@ final class Recipe {
         self.steps = steps
         self.isSaved = isSaved
         self.createdAt = createdAt
+        self.scalingFactor = scalingFactor
     }
 }
 

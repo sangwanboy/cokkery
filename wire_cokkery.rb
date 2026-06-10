@@ -161,5 +161,9 @@ puts "  = CODE_SIGN_ENTITLEMENTS set to #{APP_DIR}/#{ent_display}"
 ensure_file(services, 'VoiceControlService.swift', app, :source)
 ensure_file(tests_grp, 'VoiceControlServiceTests.swift', test, :source)
 
+# ---- B1 ----
+history_grp = root_group['Views']['History']
+ensure_file(history_grp, 'SessionDetailSheet.swift', app, :source)
+
 proj.save
 puts 'Saved.'

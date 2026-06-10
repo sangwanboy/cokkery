@@ -6,6 +6,8 @@ struct SavedRecipesView: View {
     @Environment(AppEnvironment.self) private var env
     @Query(filter: #Predicate<Recipe> { $0.isSaved == true }, sort: \Recipe.createdAt, order: .reverse)
     private var saved: [Recipe]
+    /// All sessions — used to look up best rating for each saved recipe (B1).
+    @Query private var allSessions: [CookingSession]
 
     @State private var previewPayload: RecipePreviewPayload?
     @State private var cookingPayload: RecipePreviewPayload?
@@ -50,18 +52,32 @@ struct SavedRecipesView: View {
                                 gradient: RecipeGradient.forIndex(idx),
                                 imageData: recipe.heroImageData,
                                 trailing: AnyView(
-                                    Button {
-                                        UINotificationFeedbackGenerator().notificationOccurred(.success)
-                                        recipe.isSaved = false
-                                        save(context)
-                                    } label: {
-                                        Image(systemName: "heart.fill")
-                                            .font(.system(size: 14, weight: .semibold))
+                                    HStack(spacing: 6) {
+                                        if let r = bestRating(for: recipe.id) {
+                                            HStack(spacing: 2) {
+                                                Image(systemName: "star.fill")
+                                                    .font(.system(size: 11, weight: .semibold))
+                                                Text("\(r)")
+                                                    .font(AppFont.text(12, weight: .semibold))
+                                            }
                                             .foregroundStyle(AppColor.accent)
-                                            .frame(width: 28, height: 28)
-                                            .background(Circle().fill(AppColor.accentTint))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .glassEffect(.regular.tint(AppColor.accent.opacity(0.14)), in: Capsule())
+                                        }
+                                        Button {
+                                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                            recipe.isSaved = false
+                                            save(context)
+                                        } label: {
+                                            Image(systemName: "heart.fill")
+                                                .font(.system(size: 14, weight: .semibold))
+                                                .foregroundStyle(AppColor.accent)
+                                                .frame(width: 28, height: 28)
+                                                .background(Circle().fill(AppColor.accentTint))
+                                        }
+                                        .accessibilityLabel("Remove from favorites")
                                     }
-                                    .accessibilityLabel("Remove from favorites")
                                 ),
                                 onTap: {
                                     // Tap opens the preview so the user sees what they're
@@ -150,5 +166,15 @@ struct SavedRecipesView: View {
                 onClose: { cookingPayload = nil }
             )
         }
+    }
+
+    // MARK: - Helpers
+
+    /// Returns the highest star rating from all completed cooks of a given recipe (B1).
+    private func bestRating(for recipeID: UUID) -> Int? {
+        allSessions
+            .filter { $0.recipeID == recipeID && $0.isComplete }
+            .compactMap(\.rating)
+            .max()
     }
 }

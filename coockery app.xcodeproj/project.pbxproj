@@ -38,6 +38,7 @@
 		2EF6A6F248C3AAA2046E1A0A /* CokkerySchemaV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D8618C707AA0CF8E4148555 /* CokkerySchemaV1.swift */; };
 		31A7AED5267D1D97CE703A20 /* CookryExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3291A11AF416AF48C9A30538 /* AppRadius.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0272B59A7584FDF119C3B901 /* AppRadius.swift */; };
+		32E9B1E006E855C504E1DF08 /* SessionDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF516CC9FE262C8F5360089E /* SessionDetailSheet.swift */; };
 		3546FADAF9D3675CA2632A8C /* MatchPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F420F56BF98763DEBAD1D0C /* MatchPill.swift */; };
 		357F446CC78497712D745D0D /* MigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D97F680268FB6E4F6512C78 /* MigrationTests.swift */; };
 		387C1466CBC5FC2876751CC8 /* CookModeA1Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */; };
@@ -291,6 +292,7 @@
 		E51038B8B87BED7FBF6AD1E2 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		E8928415E68215325955F43E /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		EF07EE0B44CF9AD5AB1E720D /* CompactRecipeRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactRecipeRow.swift; sourceTree = "<group>"; };
+		EF516CC9FE262C8F5360089E /* SessionDetailSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionDetailSheet.swift; sourceTree = "<group>"; };
 		EFC73AB088B082DB02B58888 /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
 		F95050F117840652CE2C7769 /* coockery appTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "coockery appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F99E99006D30CBAA56D06D24 /* SavedRecipesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedRecipesView.swift; sourceTree = "<group>"; };
@@ -334,6 +336,7 @@
 			isa = PBXGroup;
 			children = (
 				6954EA1EB6D9244A0A254CB9 /* HistoryView.swift */,
+				EF516CC9FE262C8F5360089E /* SessionDetailSheet.swift */,
 			);
 			path = History;
 			sourceTree = "<group>";
@@ -952,6 +955,7 @@
 				C9AF4995003A74B9421933FE /* ContextualChipService.swift in Sources */,
 				85423BD74242E04C516BEEEB /* TimerParseService.swift in Sources */,
 				3F5882640618E9288FBA915A /* VoiceControlService.swift in Sources */,
+				32E9B1E006E855C504E1DF08 /* SessionDetailSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

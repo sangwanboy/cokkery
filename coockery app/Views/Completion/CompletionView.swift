@@ -12,6 +12,8 @@ struct CompletionView: View {
     @State private var heroImageData: Data?
     @State private var heroLoading = false
     @State private var heroError: String?
+    @State private var pendingRating: Int? = nil
+    @State private var pendingNotes: String = ""
 
     private var existingModel: Recipe? {
         existingRecipes.first(where: { $0.id == recipe.id })
@@ -154,7 +156,34 @@ struct CompletionView: View {
     }
 
     private var actions: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
+            // Star rating row — 5 tappable stars
+            HStack(spacing: 12) {
+                ForEach(1...5, id: \.self) { star in
+                    Image(systemName: (pendingRating ?? 0) >= star ? "star.fill" : "star")
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundStyle((pendingRating ?? 0) >= star ? AppColor.accent : AppColor.textMuted)
+                        .onTapGesture {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            pendingRating = star
+                            persistRatingAndNotes()
+                        }
+                }
+            }
+            .accessibilityLabel("Rate this cook")
+
+            // Optional notes field (single-line, appears after rating)
+            if pendingRating != nil {
+                TextField("Add a note (optional)", text: $pendingNotes)
+                    .font(AppFont.text(14, weight: .regular))
+                    .foregroundStyle(AppColor.textPrimary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 10))
+                    .onSubmit { persistRatingAndNotes() }
+                    .onChange(of: pendingNotes) { _, _ in persistRatingAndNotes() }
+            }
+
             PrimaryButton(
                 isFavorited ? "Favorited" : "Add to favorites",
                 systemIcon: isFavorited ? "heart.fill" : "heart"
@@ -162,14 +191,27 @@ struct CompletionView: View {
                 toggleFavorite()
             }
             HStack {
-                GhostButton("Share dish", systemIcon: "square.and.arrow.up", tone: .muted) {
-                    // Share placeholder — could add UIActivityViewController.
-                }
                 Spacer()
                 GhostButton("Done", tone: .muted) { onDone() }
             }
             .padding(.horizontal, 6)
         }
+    }
+
+    /// Writes the pending rating + notes to the most recent CookingSession for this recipe.
+    /// Called on star tap and on notes onChange. Does NOT create a new session — the session
+    /// was already created by CookingModeView.persistOrResumeSession before completion.
+    private func persistRatingAndNotes() {
+        let sessions = (try? context.fetch(
+            FetchDescriptor<CookingSession>(
+                predicate: #Predicate { $0.recipeID == recipe.id && $0.isComplete == true },
+                sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+            )
+        )) ?? []
+        guard let session = sessions.first else { return }
+        session.rating = pendingRating
+        session.notes = pendingNotes.isEmpty ? nil : pendingNotes
+        save(context)
     }
 
     private func toggleFavorite() {

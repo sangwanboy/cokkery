@@ -64,7 +64,7 @@ final class AppEnvironment {
     }
 
     static var modelContainer: ModelContainer = {
-        let schema = Schema(versionedSchema: CokkerySchemaV2.self)
+        let schema = Schema(versionedSchema: CokkerySchemaV3.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {                                                                 // Tier 1: normal migration
             return try ModelContainer(for: schema, migrationPlan: CokkeryMigrationPlan.self, configurations: [config])

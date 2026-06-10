@@ -12,6 +12,11 @@ struct RecipePreviewView: View {
     var onBack: () -> Void = {}
     var onToggleFavorite: () -> Void = {}
     var onStartCooking: () -> Void = {}
+    /// Optional callback to persist the chosen scalingFactor to the @Model Recipe.
+    /// For B1 this is display-only; the hook is in place for future wiring.
+    var onScaleChanged: ((Double) -> Void)? = nil
+
+    @State private var scaleFactor: Double = 1.0
 
     var body: some View {
         GeometryReader { geo in
@@ -171,6 +176,42 @@ struct RecipePreviewView: View {
             .foregroundStyle(AppColor.textMuted)
             .lineLimit(1)
             .minimumScaleFactor(0.85)
+
+            // Serving scaling stepper (B1) — display-only multiplication on ingredient quantities
+            HStack(spacing: 12) {
+                Text("Servings")
+                    .font(AppFont.text(13, weight: .medium))
+                    .foregroundStyle(AppColor.textMuted)
+                Spacer()
+                HStack(spacing: 8) {
+                    Button {
+                        if scaleFactor > 0.5 {
+                            scaleFactor = max(0.5, scaleFactor - 0.5)
+                            onScaleChanged?(scaleFactor)
+                        }
+                    } label: {
+                        Image(systemName: "minus.circle")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(scaleFactor <= 0.5 ? AppColor.textMuted : AppColor.accent)
+                    }
+                    .disabled(scaleFactor <= 0.5)
+
+                    Text(scaleFactor == 1.0 ? "×1" : scaleFactor.truncatingRemainder(dividingBy: 1) == 0 ? "×\(Int(scaleFactor))" : "×\(String(format: "%.1f", scaleFactor))")
+                        .font(AppFont.text(14, weight: .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
+                        .frame(minWidth: 32)
+
+                    Button {
+                        scaleFactor = min(4.0, scaleFactor + 0.5)
+                        onScaleChanged?(scaleFactor)
+                    } label: {
+                        Image(systemName: "plus.circle")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(scaleFactor >= 4.0 ? AppColor.textMuted : AppColor.accent)
+                    }
+                    .disabled(scaleFactor >= 4.0)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -184,10 +225,38 @@ struct RecipePreviewView: View {
                 .foregroundStyle(AppColor.textMuted)
             FlowLayout(spacing: 6) {
                 ForEach(allIngredients, id: \.self) { name in
-                    ingredientChip(name, matched: recipe.matchedIngredients.contains(name))
+                    let display = scaleIngredient(name, by: scaleFactor)
+                    ingredientChip(display, matched: recipe.matchedIngredients.contains(name))
                 }
             }
         }
+    }
+
+    /// Scales a quantity prefix in an ingredient string by `factor`.
+    /// Input examples: "2 cups pasta", "1/2 tsp salt", "pasta".
+    /// If no numeric token is found, returns the string unchanged.
+    private func scaleIngredient(_ raw: String, by factor: Double) -> String {
+        guard factor != 1.0 else { return raw }
+        // Match a leading integer or simple fraction (e.g. "1/2")
+        let pattern = #"^(\d+(?:/\d+)?(?:\.\d+)?)\s+"#
+        guard let rx = try? NSRegularExpression(pattern: pattern),
+              let match = rx.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)),
+              let range = Range(match.range(at: 1), in: raw) else { return raw }
+        let numStr = String(raw[range])
+        let value: Double
+        if numStr.contains("/") {
+            let parts = numStr.split(separator: "/").compactMap { Double($0) }
+            guard parts.count == 2, parts[1] != 0 else { return raw }
+            value = parts[0] / parts[1]
+        } else {
+            guard let v = Double(numStr) else { return raw }
+            value = v
+        }
+        let scaled = value * factor
+        let scaledStr = scaled.truncatingRemainder(dividingBy: 1) == 0
+            ? "\(Int(scaled))"
+            : String(format: "%.1f", scaled)
+        return raw.replacingCharacters(in: range, with: scaledStr)
     }
 
     private func ingredientChip(_ name: String, matched: Bool) -> some View {
