@@ -30,6 +30,7 @@
 		244F867EE97F59BB752B548C /* AIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF1F4235CFD8EFBD8C24E79 /* AIClient.swift */; };
 		2494DC85CBF1564AB08870BA /* SecondaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C57A7E06BCEE0F6160826B /* SecondaryButton.swift */; };
 		274EC51DD9861DE3A149D6FA /* eggs_and_veggies.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7B6A984D5C56B315ECF2E3C2 /* eggs_and_veggies.jpg */; };
+		2C64811A3874D838CBD728F3 /* StringSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C707F43F4EC97924A4F3EF74 /* StringSanitizer.swift */; };
 		2D7B1C60DAB7AACAF1D69E6C /* Ingredient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5B3C05F9BE586182423A75 /* Ingredient.swift */; };
 		31A7AED5267D1D97CE703A20 /* CookryExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3291A11AF416AF48C9A30538 /* AppRadius.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0272B59A7584FDF119C3B901 /* AppRadius.swift */; };
@@ -51,6 +52,7 @@
 		6856A30CD7FC9A760FB49048 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC20A6C6823B35E8B03A6F57 /* Assets.xcassets */; };
 		6AF0746197370DBA8B17E7E3 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8928415E68215325955F43E /* AppEnvironment.swift */; };
 		6DAC1D1208A926025D88D2D3 /* CookryLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2319B5FA13E6CB2F2EB10956 /* CookryLiveActivity.swift */; };
+		70033DDEC5892436A49B5871 /* StringSanitizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D317D9223ECEC7278CFA822 /* StringSanitizerTests.swift */; };
 		70205FBA21855E727738C04D /* Pill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A10397EF0048DAD40AA0664 /* Pill.swift */; };
 		77C78423536A98F353276FB8 /* ConnectivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DD0B5B5E84D638ECC99E1CC /* ConnectivityMonitor.swift */; };
 		7C00249955A946C74B8D0860 /* MockRecipes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4438B66E170E3F6BEC835F /* MockRecipes.swift */; };
@@ -189,6 +191,7 @@
 		5A6D4CEC429CBB761A6D857B /* RecipeChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeChatView.swift; sourceTree = "<group>"; };
 		5BDE3A9BD67FC1A0DB7A2DE1 /* Recipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recipe.swift; sourceTree = "<group>"; };
 		5BF1F4235CFD8EFBD8C24E79 /* AIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIClient.swift; sourceTree = "<group>"; };
+		5D317D9223ECEC7278CFA822 /* StringSanitizerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StringSanitizerTests.swift; sourceTree = "<group>"; };
 		5E5B3C05F9BE586182423A75 /* Ingredient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ingredient.swift; sourceTree = "<group>"; };
 		6031AC74A7D8DA54EB3C4CA3 /* CornerBrackets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CornerBrackets.swift; sourceTree = "<group>"; };
 		66952E3EE8F6E3C4A88BE7D3 /* Fraunces72pt-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Fraunces72pt-Regular.ttf"; sourceTree = "<group>"; };
@@ -242,6 +245,7 @@
 		C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CookryExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C667BDB1C5E5EFEC595C8584 /* AppColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColor.swift; sourceTree = "<group>"; };
 		C67032CAF4AD61692DCD0221 /* CookingModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingModeView.swift; sourceTree = "<group>"; };
+		C707F43F4EC97924A4F3EF74 /* StringSanitizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StringSanitizer.swift; sourceTree = "<group>"; };
 		C83AEC80678BC5FD5C5266B8 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		CA4F60F782604F94ECC632B0 /* PlateHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateHero.swift; sourceTree = "<group>"; };
 		CB979528F99C8554282719FA /* Inter-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Bold.ttf"; sourceTree = "<group>"; };
@@ -535,6 +539,7 @@
 				C0911B1905F642846B6F207F /* TestSupport.swift */,
 				29962C4E9A03AAD0702CE8D9 /* TestFixtures */,
 				95B243181A92529B22A90AD8 /* VertexAuthTests.swift */,
+				5D317D9223ECEC7278CFA822 /* StringSanitizerTests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -575,6 +580,7 @@
 				87B9E29A10235C494E228AF1 /* EpicurePairingService.swift */,
 				44A204FFB61E1198E4840F08 /* EpicureGrounding.swift */,
 				2147F40A137B72D45A660975 /* UsageMeter.swift */,
+				C707F43F4EC97924A4F3EF74 /* StringSanitizer.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -641,6 +647,7 @@
 				CDBAC1EBC10898DC2704CA9F /* Sources */,
 				B161B464C2830E3A9861CBD2 /* Resources */,
 				C74CC23F394B799DA3A464FF /* Embed Foundation Extensions */,
+				9B388646983BDF14B323ABE4 /* Fail on bundled service-account */,
 			);
 			buildRules = (
 			);
@@ -744,6 +751,27 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		9B388646983BDF14B323ABE4 /* Fail on bundled service-account */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Fail on bundled service-account";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if find \"$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app\" -name \"*service-account*\" | grep -q .; then echo \"error: service-account file found in bundle\"; exit 1; fi";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		293B68C4B641EDDAAA816965 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -765,6 +793,7 @@
 				D7EB9C7E909E4E9EBE3FD22B /* EpicureGroundingTests.swift in Sources */,
 				3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */,
 				E51F7DBA78781822E6A166CD /* VertexAuthTests.swift in Sources */,
+				70033DDEC5892436A49B5871 /* StringSanitizerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -851,6 +880,7 @@
 				B5CC604892B960ADC2A41510 /* EpicurePairingService.swift in Sources */,
 				D1CC9C877362EBF3B4E25845 /* EpicureGrounding.swift in Sources */,
 				42D54572C53822E1B77DE38F /* UsageMeter.swift in Sources */,
+				2C64811A3874D838CBD728F3 /* StringSanitizer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

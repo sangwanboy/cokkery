@@ -46,7 +46,7 @@ final class GeminiClient: AIClientProtocol {
     }
 
     func suggestRecipes(ingredients: [IngredientDTO]) async throws -> [RecipeDTO] {
-        let names = ingredients.map(\.name).joined(separator: ", ")
+        let names = ingredients.map { StringSanitizer.clean($0.name, maxLen: 64) }.joined(separator: ", ")
         let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
             "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
         } ?? ""
@@ -98,12 +98,13 @@ final class GeminiClient: AIClientProtocol {
     }
 
     func suggestRecipesForDish(_ dishName: String) async throws -> [RecipeDTO] {
+        let safeDish = StringSanitizer.clean(dishName, maxLen: 256)
         let equipmentClause = EquipmentPreferences.currentPromptDescription().map {
             "The user can cook with: \($0). Do NOT suggest recipes that require equipment they don't have."
         } ?? ""
-        let pairingClause = grounding.facts(forDish: dishName)
+        let pairingClause = grounding.facts(forDish: safeDish)
         let system = """
-        You are a cooking assistant. The user wants to cook a specific dish: "\(dishName)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(equipmentClause) \(pairingClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
+        You are a cooking assistant. The user wants to cook a specific dish: "\(safeDish)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(equipmentClause) \(pairingClause) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 
         {
           "ingredients": [],
@@ -124,7 +125,7 @@ final class GeminiClient: AIClientProtocol {
         }
 
         Rules:
-        - Tailor every recipe to "\(dishName)" — different angles on the same dish, not unrelated alternatives.
+        - Tailor every recipe to "\(safeDish)" — different angles on the same dish, not unrelated alternatives.
         - 5 to 8 steps per recipe.
         - Use `timerSeconds > 0` for waiting steps (boil, simmer, bake, rest). Use 0 for prep.
         - Set `requiresPhotoCheck: true` only for steps where visual doneness matters (searing, baking, frying).
@@ -134,7 +135,7 @@ final class GeminiClient: AIClientProtocol {
         """
         let req = GeminiRequest(
             systemInstruction: .init(role: nil, parts: [.text(system)]),
-            contents: [.user("I want to cook: \(dishName). Suggest recipes.")],
+            contents: [.user("I want to cook: \(safeDish). Suggest recipes.")],
             generationConfig: GeminiGenerationConfig(maxOutputTokens: 8192, temperature: 0.5)
         )
         let resp = try await callNonStreaming(model: .flashImage, request: req)
@@ -159,9 +160,10 @@ final class GeminiClient: AIClientProtocol {
         // even after history windowing drops older messages.
         let anchor: String
         if let dish = context.dish, !dish.isEmpty {
-            anchor = "The user originally asked for a dish: \"\(dish)\". Variations should remain interpretations of this dish unless the user explicitly pivots to something else."
+            let safeDish = StringSanitizer.clean(dish, maxLen: 256)
+            anchor = "The user originally asked for a dish: \"\(safeDish)\". Variations should remain interpretations of this dish unless the user explicitly pivots to something else."
         } else if !context.ingredients.isEmpty {
-            let names = context.ingredients.map(\.name).joined(separator: ", ")
+            let names = context.ingredients.map { StringSanitizer.clean($0.name, maxLen: 64) }.joined(separator: ", ")
             anchor = "The user has these ingredients on hand: \(names). Prefer recipes that use what they have (2-4 missing pantry items are fine)."
         } else {
             anchor = "The user is exploring — no specific dish or ingredient list yet. Help them decide what to cook."
@@ -173,7 +175,9 @@ final class GeminiClient: AIClientProtocol {
                 let s = grounding.facts(forIngredients: context.ingredients.map(\.name))
                 if !s.isEmpty { return s }
             }
-            if let dish = context.dish, !dish.isEmpty { return grounding.facts(forDish: dish) }
+            if let dish = context.dish, !dish.isEmpty {
+                return grounding.facts(forDish: StringSanitizer.clean(dish, maxLen: 256))
+            }
             return ""
         }()
 
@@ -252,13 +256,18 @@ final class GeminiClient: AIClientProtocol {
     }
 
     func checkDoneness(imageData: Data, step: CookingStepDTO, recipeName: String) async throws -> DonenessResult {
-        let indicators = step.donenessIndicators ?? "Use visual cues for proper doneness."
+        let safeRecipeName = StringSanitizer.clean(recipeName, maxLen: 256)
+        let safeInstruction = StringSanitizer.clean(step.instruction, maxLen: 256)
+        let safeIndicators = StringSanitizer.clean(
+            step.donenessIndicators ?? "Use visual cues for proper doneness.",
+            maxLen: 256
+        )
         let system = """
         You are a doneness-check assistant. The user sends a photo of the food at the end of a cooking step. Decide if the food is done, needs more time, or is overcooked. Be honest about uncertainty.
 
-        Recipe: \(recipeName)
-        Step: \(step.instruction)
-        Looking for: \(indicators)
+        Recipe: \(safeRecipeName)
+        Step: \(safeInstruction)
+        Looking for: \(safeIndicators)
 
         Return ONLY JSON, no prose, no markdown fences:
         {"verdict": "done" | "needsMoreTime" | "overcooked" | "uncertain", "advice": "<one short sentence>", "addSeconds": <int — only if needsMoreTime>}
@@ -279,8 +288,10 @@ final class GeminiClient: AIClientProtocol {
     }
 
     func chatStream(messages turns: [ChatTurn], recipeName: String, step: CookingStepDTO, totalSteps: Int) -> AsyncThrowingStream<String, Error> {
+        let safeRecipeName = StringSanitizer.clean(recipeName, maxLen: 256)
+        let safeInstruction = StringSanitizer.clean(step.instruction, maxLen: 256)
         let system = """
-        You are helping the user cook \(recipeName). They are currently on step \(step.order): "\(step.instruction)". The recipe has \(totalSteps) total steps. Keep responses under 60 words unless they ask for detail. Be warm, practical, and confident. Never use emoji.
+        You are helping the user cook \(safeRecipeName). They are currently on step \(step.order): "\(safeInstruction)". The recipe has \(totalSteps) total steps. Keep responses under 60 words unless they ask for detail. Be warm, practical, and confident. Never use emoji.
         """
         let contents: [GeminiContent] = turns.map { turn in
             switch turn.role {
@@ -336,8 +347,10 @@ final class GeminiClient: AIClientProtocol {
     }
 
     func generateDishImage(recipe: RecipeDTO) async throws -> Data {
+        let safeName = StringSanitizer.clean(recipe.name, maxLen: 256)
+        let safeSummary = StringSanitizer.clean(recipe.summary, maxLen: 256)
         let prompt = """
-        Photorealistic top-down food photo of the finished dish: "\(recipe.name)". \(recipe.summary)
+        Photorealistic top-down food photo of the finished dish: "\(safeName)". \(safeSummary)
         Plated beautifully on a warm-toned ceramic plate. Soft natural daylight, slight overexposure, warm tones. \
         No text, no labels, no garnish that isn't natural to the dish.
         """

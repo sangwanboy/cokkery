@@ -82,5 +82,16 @@ end
 # WP4 — VertexAuthTests: single-flight coalescing + injectable session tests
 ensure_file(tests_grp, 'VertexAuthTests.swift', test, :source)
 
+# WP5 — StringSanitizer + credential build guard + StringSanitizerTests
+ensure_file(services, 'StringSanitizer.swift', app, :source)
+ensure_file(tests_grp, 'StringSanitizerTests.swift', test, :source)
+
+GUARD = 'Fail on bundled service-account'
+unless app.build_phases.any? { |p| p.respond_to?(:name) && p.name == GUARD }
+  phase = app.new_shell_script_build_phase(GUARD)
+  phase.shell_script = 'if find "$BUILT_PRODUCTS_DIR/$PRODUCT_NAME.app" -name "*service-account*" | grep -q .; then echo "error: service-account file found in bundle"; exit 1; fi'
+  puts "  + build phase: #{GUARD}"
+end
+
 proj.save
 puts 'Saved.'

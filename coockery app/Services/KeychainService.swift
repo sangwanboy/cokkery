@@ -8,7 +8,6 @@ final class KeychainService {
     private init() {}
 
     enum Key: String {
-        case anthropicAPIKey = "anthropic.apiKey"
         case vertexServiceAccountJSON = "vertex.serviceAccountJSON"
     }
 
