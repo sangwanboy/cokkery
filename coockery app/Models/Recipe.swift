@@ -13,7 +13,7 @@ final class Recipe {
     var summary: String
     var totalMinutes: Int
     var difficultyRaw: String
-    var heroImageURL: URL?
+    // heroImageURL removed in V2 schema migration
     @Attribute(.externalStorage) var heroImageData: Data?
     var matchedIngredients: [String]
     var missingIngredients: [String]
@@ -35,7 +35,6 @@ final class Recipe {
         summary: String,
         totalMinutes: Int,
         difficulty: RecipeDifficulty = .easy,
-        heroImageURL: URL? = nil,
         heroImageData: Data? = nil,
         matchedIngredients: [String] = [],
         missingIngredients: [String] = [],
@@ -48,7 +47,6 @@ final class Recipe {
         self.summary = summary
         self.totalMinutes = totalMinutes
         self.difficultyRaw = difficulty.rawValue
-        self.heroImageURL = heroImageURL
         self.heroImageData = heroImageData
         self.matchedIngredients = matchedIngredients
         self.missingIngredients = missingIngredients
@@ -64,7 +62,7 @@ struct RecipeDTO: Codable, Hashable, Identifiable {
     var summary: String
     var totalMinutes: Int
     var difficulty: RecipeDifficulty
-    var heroImageURL: URL?
+    var heroImageURL: URL?     // wire-format field; kept for RecipeParsingTests golden coverage
     var matchedIngredients: [String]
     var missingIngredients: [String]
     var steps: [CookingStepDTO]
@@ -118,7 +116,7 @@ struct RecipeDTO: Codable, Hashable, Identifiable {
         self.summary = model.summary
         self.totalMinutes = model.totalMinutes
         self.difficulty = model.difficulty
-        self.heroImageURL = model.heroImageURL
+        self.heroImageURL = nil    // heroImageURL dropped from @Model Recipe in V2; wire-format field retained
         self.matchedIngredients = model.matchedIngredients
         self.missingIngredients = model.missingIngredients
         self.steps = model.steps
@@ -136,7 +134,6 @@ extension Recipe {
             summary: dto.summary,
             totalMinutes: dto.totalMinutes,
             difficulty: dto.difficulty,
-            heroImageURL: dto.heroImageURL,
             matchedIngredients: dto.matchedIngredients,
             missingIngredients: dto.missingIngredients,
             steps: stepModels

@@ -439,5 +439,5 @@ struct RecipeChatView: View {
         onStartCooking: { _ in }
     )
     .environment(AppEnvironment())
-    .modelContainer(for: [Recipe.self, CookingStep.self, ChatMessage.self, CookingSession.self, Ingredient.self], inMemory: true)
+    .modelContainer(for: [Recipe.self, CookingStep.self, CookingSession.self], inMemory: true)
 }

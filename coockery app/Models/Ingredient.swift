@@ -1,18 +1,7 @@
 import Foundation
-import SwiftData
 
-@Model
-final class Ingredient {
-    var id: UUID
-    var name: String
-    var confidence: Double
-
-    init(id: UUID = UUID(), name: String, confidence: Double = 1.0) {
-        self.id = id
-        self.name = name
-        self.confidence = confidence
-    }
-}
+// @Model Ingredient removed in V2 schema migration.
+// The Ingredient.convenience init(dto:) is also removed (parameter type no longer exists).
 
 struct IngredientDTO: Codable, Hashable, Identifiable {
     var id: UUID
@@ -24,16 +13,5 @@ struct IngredientDTO: Codable, Hashable, Identifiable {
         self.name = name
         self.confidence = confidence
     }
-
-    init(from model: Ingredient) {
-        self.id = model.id
-        self.name = model.name
-        self.confidence = model.confidence
-    }
-}
-
-extension Ingredient {
-    convenience init(dto: IngredientDTO) {
-        self.init(id: dto.id, name: dto.name, confidence: dto.confidence)
-    }
+    // IngredientDTO.init(from model: Ingredient) removed — Ingredient @Model no longer exists.
 }

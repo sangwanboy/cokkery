@@ -263,5 +263,5 @@ struct FlowLayout: Layout {
         onDismiss: {},
         onSelect: { _ in }
     )
-    .modelContainer(for: [Recipe.self, CookingStep.self, CookingSession.self, Ingredient.self, ChatMessage.self], inMemory: true)
+    .modelContainer(for: [Recipe.self, CookingStep.self, CookingSession.self], inMemory: true)
 }

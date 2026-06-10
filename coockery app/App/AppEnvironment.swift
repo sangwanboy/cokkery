@@ -64,18 +64,35 @@ final class AppEnvironment {
     }
 
     static var modelContainer: ModelContainer = {
-        let schema = Schema([
-            Recipe.self,
-            CookingStep.self,
-            Ingredient.self,
-            ChatMessage.self,
-            CookingSession.self
-        ])
+        let schema = Schema(versionedSchema: CokkerySchemaV2.self)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-        do {
-            return try ModelContainer(for: schema, configurations: [config])
+        do {                                                                 // Tier 1: normal migration
+            return try ModelContainer(for: schema, migrationPlan: CokkeryMigrationPlan.self, configurations: [config])
         } catch {
-            fatalError("Failed to create ModelContainer: \(error)")
+            backupCorruptStore()                                             // Tier 2: back up + recreate
+            UserDefaults.standard.set(true, forKey: "ckDataResetOccurred")
+            do {
+                return try ModelContainer(for: schema, migrationPlan: CokkeryMigrationPlan.self, configurations: [config])
+            } catch {
+                return try! ModelContainer(for: schema)                      // Tier 3: last resort, fresh store
+            }
         }
     }()
+
+    private static func backupCorruptStore() {
+        let fm = FileManager.default
+        guard let appSupport = try? fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: false) else { return }
+        let storeURL = appSupport.appendingPathComponent("default.store")
+        guard fm.fileExists(atPath: storeURL.path) else { return }
+        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let stamp = ISO8601DateFormatter().string(from: .now).replacingOccurrences(of: ":", with: "-")
+        let backup = docs.appendingPathComponent("cokkery-store-backup-\(stamp).sqlite")
+        for suffix in ["", "-wal", "-shm"] {                                 // copy main + WAL + SHM siblings
+            try? fm.copyItem(at: URL(fileURLWithPath: storeURL.path + suffix),
+                             to: URL(fileURLWithPath: backup.path + suffix))
+        }
+        for suffix in ["", "-wal", "-shm"] {                                 // delete corrupt store so recreate succeeds
+            try? fm.removeItem(at: URL(fileURLWithPath: storeURL.path + suffix))
+        }
+    }
 }

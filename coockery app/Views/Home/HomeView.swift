@@ -463,7 +463,7 @@ struct HomeView: View {
 #Preview {
     HomeView()
         .environment(AppEnvironment())
-        .modelContainer(for: [Recipe.self, CookingStep.self, ChatMessage.self, CookingSession.self, Ingredient.self], inMemory: true)
+        .modelContainer(for: [Recipe.self, CookingStep.self, CookingSession.self], inMemory: true)
 }
 
 /// Full list of every persisted recipe — opened from the "See all" button on Home.

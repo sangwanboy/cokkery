@@ -93,5 +93,13 @@ unless app.build_phases.any? { |p| p.respond_to?(:name) && p.name == GUARD }
   puts "  + build phase: #{GUARD}"
 end
 
+# WP6 — Versioned schema + migration plan + ChatRole relocation + MigrationTests
+schema_grp = ensure_group(root_group, 'Schema')
+%w[CokkerySchemaV1 CokkerySchemaV2 CokkeryMigrationPlan].each do |n|
+  ensure_file(schema_grp, "#{n}.swift", app, :source)
+end
+ensure_file(root_group['Models'], 'ChatRole.swift', app, :source)
+ensure_file(tests_grp, 'MigrationTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

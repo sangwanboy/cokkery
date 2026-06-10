@@ -10,7 +10,7 @@ final class CookingSession {
     var endedAt: Date?
     var currentStepIndex: Int
     var isComplete: Bool
-    @Relationship(deleteRule: .cascade) var chatHistory: [ChatMessage]
+    // chatHistory relationship removed in V2 schema migration (ChatMessage @Model dropped)
 
     init(
         id: UUID = UUID(),
@@ -19,8 +19,7 @@ final class CookingSession {
         startedAt: Date = .now,
         endedAt: Date? = nil,
         currentStepIndex: Int = 0,
-        isComplete: Bool = false,
-        chatHistory: [ChatMessage] = []
+        isComplete: Bool = false
     ) {
         self.id = id
         self.recipeID = recipeID
@@ -29,6 +28,5 @@ final class CookingSession {
         self.endedAt = endedAt
         self.currentStepIndex = currentStepIndex
         self.isComplete = isComplete
-        self.chatHistory = chatHistory
     }
 }
