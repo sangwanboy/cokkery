@@ -3,7 +3,7 @@ import SwiftData
 
 struct ShoppingListView: View {
     @Environment(\.modelContext) private var context
-    @Query(filter: #Predicate<PantryItem> { $0.restockRequested == true && !$0.isDepleted })
+    @Query(filter: #Predicate<PantryItem> { $0.restockRequested == true })
     private var restockItems: [PantryItem]
 
     @State private var store = ShoppingStore.shared
