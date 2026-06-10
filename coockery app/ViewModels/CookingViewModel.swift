@@ -46,6 +46,7 @@ final class CookingViewModel {
         self.chat = ChatViewModel(env: env, recipe: recipe, currentStep: recipe.steps.first ?? CookingStepDTO(order: 0, instruction: ""))
         bindTimerFinish()
         registerLiveActivityHandlers()
+        bindVoiceControl()
         autostartTimerIfNeeded()
         precomputeGlanceLabels()
         refreshContextualChips()
@@ -85,6 +86,23 @@ final class CookingViewModel {
     func unregisterLiveActivityHandlers() {
         CookingActivityCoordinator.shared.onActivityStateChanged = nil
         CookingActivityCoordinator.shared.onRequestDonenessCheck = nil
+        VoiceControlService.shared.onCommand = nil
+        VoiceControlService.shared.stopListening()
+    }
+
+    private func bindVoiceControl() {
+        VoiceControlService.shared.onCommand = { [weak self] command in
+            guard let self else { return }
+            switch command {
+            case .next:         self.advanceStep()
+            case .back:         self.goBack()
+            case .readStep:     break   // TTS is post-2.0; no-op silently
+            case .startTimer:   self.pauseOrResumeTimer()
+            case .stopTimer:
+                if self.timer.state == .running { self.timer.pause() }
+            case .done:         self.advanceStep()
+            }
+        }
     }
 
     /// Called from CookingModeView.onAppear and on scene-foreground:

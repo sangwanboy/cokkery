@@ -11,6 +11,7 @@ struct ProfileView: View {
     @State private var usage = UsageMeter.shared
     @State private var dinnerReminderOn = false
     @State private var dinnerReminderDenied = false
+    @State private var voice = VoiceControlService.shared
 
     var body: some View {
         ScrollView {
@@ -25,6 +26,7 @@ struct ProfileView: View {
                 usageCard
                 equipmentCard
                 dinnerReminderCard
+                voiceControlCard
                 timerSoundCard
                 Spacer()
             }
@@ -93,6 +95,41 @@ struct ProfileView: View {
                 }
             }
         )
+    }
+
+    private var voiceControlCard: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            Text("Hands-free cook mode").font(AppFont.headline).foregroundStyle(AppColor.textPrimary)
+            Toggle(isOn: Binding(
+                get: { VoiceControlService.shared.isEnabled },
+                set: { newValue in
+                    VoiceControlService.shared.isEnabled = newValue
+                    if !newValue { VoiceControlService.shared.stopListening() }
+                }
+            )) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Voice commands while cooking")
+                        .font(AppFont.text(15, weight: .medium))
+                        .foregroundStyle(AppColor.textPrimary)
+                    Text("Say \u{201C}next step\u{201D}, \u{201C}pause timer\u{201D}, or \u{201C}done\u{201D} to control cooking without touching your phone. Processed on-device \u{2014} nothing is sent anywhere.")
+                        .font(AppFont.footnote)
+                        .foregroundStyle(AppColor.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(AppColor.accent)
+
+            if voice.authorizationStatus == .denied {
+                HStack(spacing: 6) {
+                    Image(systemName: "mic.slash.fill").foregroundStyle(AppColor.error)
+                    Text("Microphone access is denied. Enable it in iOS Settings \u{2192} Privacy \u{2192} Microphone.")
+                        .font(AppFont.footnote)
+                        .foregroundStyle(AppColor.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .cardStyle(padding: 16)
     }
 
     private var vertexCard: some View {

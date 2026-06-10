@@ -48,9 +48,13 @@ struct CookingModeView: View {
         // system lifts the entire ZStack by the keyboard height AND we add another keyboardHeight
         // padding to the drawer, sending the drawer flying past the top of the screen.
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            Task { await VoiceControlService.shared.startListening() }
+        }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
+            VoiceControlService.shared.stopListening()
             vm?.unregisterLiveActivityHandlers()
             vm?.timer.stop()
         }
@@ -63,6 +67,7 @@ struct CookingModeView: View {
                 // transitions to background without triggering onDisappear) doesn't leave
                 // the screen permanently awake on next launch.
                 UIApplication.shared.isIdleTimerDisabled = false
+                VoiceControlService.shared.stopListening()
             default:
                 break
             }
@@ -186,6 +191,14 @@ struct CookingModeView: View {
                 .padding(.bottom, keyboardHeight)
                 .animation(.easeOut(duration: 0.25), value: keyboardHeight)
         }
+        .overlay(alignment: .top) {
+            if let pending = VoiceControlService.shared.pendingConfirmation {
+                confirmationToast(pending: pending)
+                    .padding(.top, 120)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .animation(AppMotion.spring, value: VoiceControlService.shared.pendingConfirmation != nil)
+            }
+        }
         .sensoryFeedback(.success, trigger: vm.stepCompletedTrigger)
         .sensoryFeedback(.warning, trigger: vm.timerFinishedTrigger)
         .fullScreenCover(isPresented: $bindableVM.showDonenessCheck) {
@@ -223,8 +236,71 @@ struct CookingModeView: View {
                 MicroLabel(text: "Step \(vm.currentStepIndex + 1) of \(vm.sortedSteps.count)")
             }
             Spacer()
+            listeningIndicator
+                .frame(width: 36, height: 36)
+        }
+    }
+
+    @ViewBuilder
+    private var listeningIndicator: some View {
+        let voice = VoiceControlService.shared
+        switch voice.state {
+        case .listening:
+            // Pulsing mic icon — on-device, green
+            Image(systemName: "mic.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(AppColor.success)
+                .frame(width: 36, height: 36)
+                .glassEffect(.regular, in: Circle())
+                .accessibilityLabel("Listening for voice commands")
+        case .listeningNetwork:
+            // Network fallback — amber warning
+            Image(systemName: "mic.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(AppColor.warning)
+                .frame(width: 36, height: 36)
+                .glassEffect(.regular, in: Circle())
+                .accessibilityLabel("Listening (network recognition)")
+        case .denied:
+            // Permission denied — show a small info icon; tapping opens Settings
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            } label: {
+                Image(systemName: "mic.slash.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppColor.textMuted)
+                    .frame(width: 36, height: 36)
+                    .glassEffect(.regular, in: Circle())
+            }
+            .accessibilityLabel("Microphone access denied. Tap to open Settings.")
+        case .idle, .requesting:
             Color.clear.frame(width: 36, height: 36)
         }
+    }
+
+    private func confirmationToast(pending: VoiceControlService.PendingCommand) -> some View {
+        VStack(spacing: 6) {
+            Text("Did you say \u{201C}\(pending.transcript)\u{201D}?")
+                .font(AppFont.text(14, weight: .medium))
+                .foregroundStyle(AppColor.textPrimary)
+            HStack(spacing: 12) {
+                GhostButton("Yes", tone: .accent) {
+                    VoiceControlService.shared.confirmPendingCommand()
+                }
+                GhostButton("No", tone: .muted) {
+                    VoiceControlService.shared.dismissPendingCommand()
+                }
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.card, style: .continuous)
+                .fill(AppColor.backgroundElevated)
+        )
+        .appShadow(.cardLg)
+        .padding(.horizontal, AppSpacing.edge)
     }
 
     private func timerSection(vm: CookingViewModel) -> some View {

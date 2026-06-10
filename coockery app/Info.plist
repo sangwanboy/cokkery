@@ -67,5 +67,9 @@
 	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Cokkery uses your microphone to hear voice commands while you cook — "next step", "start timer", and more. Microphone audio is processed on this device and is never stored or sent anywhere.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Cokkery listens for simple cooking commands — "next step", "pause timer" — so you can keep your hands free while cooking. All speech recognition happens on your device.</string>
 </dict>
 </plist>

@@ -147,5 +147,19 @@ ensure_file(tests_grp, 'CookModeA1Tests.swift', test, :source)
 ensure_file(services, 'TimerParseService.swift', app, :source)
 ensure_file(tests_grp, 'TimerParseServiceTests.swift', test, :source)
 
+# ---- A3 ----
+app_root_grp = proj.main_group[APP_DIR] || proj.main_group
+ent_display = 'coockery app.entitlements'
+unless app_root_grp.files.any? { |f| f.display_name == ent_display }
+  app_root_grp.new_reference(ent_display)
+  puts "  + #{ent_display} -> #{APP_DIR} group"
+end
+app.build_configurations.each do |config|
+  config.build_settings['CODE_SIGN_ENTITLEMENTS'] = "#{APP_DIR}/#{ent_display}"
+end
+puts "  = CODE_SIGN_ENTITLEMENTS set to #{APP_DIR}/#{ent_display}"
+ensure_file(services, 'VoiceControlService.swift', app, :source)
+ensure_file(tests_grp, 'VoiceControlServiceTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

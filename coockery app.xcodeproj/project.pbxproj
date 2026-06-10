@@ -23,6 +23,7 @@
 		1016C7ACC6FEAEA8B7CBBC8E /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD600850D1A1AE62571182D /* NotificationService.swift */; };
 		1307BBF67E0EDB34350F6231 /* CookingViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85D8048A054F086665FDCCC /* CookingViewModelTests.swift */; };
 		18E1421A6D209059AD93B072 /* AppShadow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A518193467F8C2C227F14E4B /* AppShadow.swift */; };
+		1991E3C73CE8330DF187E8DF /* VoiceControlServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 953E551DC4E45305103F41E9 /* VoiceControlServiceTests.swift */; };
 		19954F084DDC2142F6C38002 /* ChatViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 019965A6783F249EDAFED93D /* ChatViewModelTests.swift */; };
 		1B7555D1D50546EDA73FE4C7 /* GhostButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A6275933196F99AA13B7F4 /* GhostButton.swift */; };
 		1D570AEA2679E980382E5B69 /* RecipePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E15427BE55F5BE0A6DE675 /* RecipePreviewView.swift */; };
@@ -43,6 +44,7 @@
 		3AB09BA8AA59CB886C98302F /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDE3A9BD67FC1A0DB7A2DE1 /* Recipe.swift */; };
 		3C0702AAC6F543E4D4FCFADE /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0911B1905F642846B6F207F /* TestSupport.swift */; };
 		3DCFA19728DE01F939B8ED3A /* pasta.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6CECD0CE857AD5D42D5B4277 /* pasta.jpg */; };
+		3F5882640618E9288FBA915A /* VoiceControlService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6D7B1AE65DC252CE040E481 /* VoiceControlService.swift */; };
 		424482D8829D4C0867A2460E /* TypingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E07301A95382544DD06DDD /* TypingIndicator.swift */; };
 		42D54572C53822E1B77DE38F /* UsageMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2147F40A137B72D45A660975 /* UsageMeter.swift */; };
 		450A42B2F0067C11802EBB60 /* DonenessResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FDA9D5789072FF66E0F905F /* DonenessResult.swift */; };
@@ -234,6 +236,7 @@
 		8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContextualChipService.swift; sourceTree = "<group>"; };
 		8D896B64683DDEDDCAA5F7E7 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
 		8F420F56BF98763DEBAD1D0C /* MatchPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchPill.swift; sourceTree = "<group>"; };
+		953E551DC4E45305103F41E9 /* VoiceControlServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceControlServiceTests.swift; sourceTree = "<group>"; };
 		95B243181A92529B22A90AD8 /* VertexAuthTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VertexAuthTests.swift; sourceTree = "<group>"; };
 		97152CEDA5FD887AD75BB1E9 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		9AF5E3093D3E3410A6C11100 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
@@ -268,6 +271,7 @@
 		C63F0EA385F7A8BB41B3D831 /* CookryExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = CookryExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C667BDB1C5E5EFEC595C8584 /* AppColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColor.swift; sourceTree = "<group>"; };
 		C67032CAF4AD61692DCD0221 /* CookingModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingModeView.swift; sourceTree = "<group>"; };
+		C6D7B1AE65DC252CE040E481 /* VoiceControlService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoiceControlService.swift; sourceTree = "<group>"; };
 		C707F43F4EC97924A4F3EF74 /* StringSanitizer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StringSanitizer.swift; sourceTree = "<group>"; };
 		C83AEC80678BC5FD5C5266B8 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		CA4F60F782604F94ECC632B0 /* PlateHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateHero.swift; sourceTree = "<group>"; };
@@ -281,6 +285,7 @@
 		D98ACF1A81E950E58E818B18 /* HomeBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeBackground.swift; sourceTree = "<group>"; };
 		D9E0FCA0E14E08AA094F08BC /* CameraPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreview.swift; sourceTree = "<group>"; };
 		DC20A6C6823B35E8B03A6F57 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DCE6E32006C65D3D501DB9E0 /* coockery app.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "coockery app.entitlements"; sourceTree = "<group>"; };
 		DDF42A06FFA2728F81519116 /* RecentRecipeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentRecipeCard.swift; sourceTree = "<group>"; };
 		E4004D56348BD2E7BE5B2A1E /* CompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionView.swift; sourceTree = "<group>"; };
 		E51038B8B87BED7FBF6AD1E2 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
@@ -396,6 +401,7 @@
 				598135E0FEEBA79CE1E5E6A6 /* ViewModels */,
 				CF3871CA3D91AB5A27DB1F32 /* Views */,
 				576119EAF281F74347C9217A /* Schema */,
+				DCE6E32006C65D3D501DB9E0 /* coockery app.entitlements */,
 			);
 			path = "coockery app";
 			sourceTree = "<group>";
@@ -585,6 +591,7 @@
 				A85D8048A054F086665FDCCC /* CookingViewModelTests.swift */,
 				B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */,
 				CC8149E753F765AED2E96F1B /* TimerParseServiceTests.swift */,
+				953E551DC4E45305103F41E9 /* VoiceControlServiceTests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -629,6 +636,7 @@
 				4CCA94842F93BEDFD2B1772B /* PersistenceSave.swift */,
 				8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */,
 				4C1B659A3D048655B8191DC9 /* TimerParseService.swift */,
+				C6D7B1AE65DC252CE040E481 /* VoiceControlService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -848,6 +856,7 @@
 				1307BBF67E0EDB34350F6231 /* CookingViewModelTests.swift in Sources */,
 				387C1466CBC5FC2876751CC8 /* CookModeA1Tests.swift in Sources */,
 				4DE5D11ADB014E3DC13631EC /* TimerParseServiceTests.swift in Sources */,
+				1991E3C73CE8330DF187E8DF /* VoiceControlServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -942,6 +951,7 @@
 				07FD5107B7EA0E8BF9C99668 /* FlowLayout.swift in Sources */,
 				C9AF4995003A74B9421933FE /* ContextualChipService.swift in Sources */,
 				85423BD74242E04C516BEEEB /* TimerParseService.swift in Sources */,
+				3F5882640618E9288FBA915A /* VoiceControlService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1182,6 +1192,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "coockery app/coockery app.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_ASSET_PATHS = "\"coockery app/Preview Content\"";
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1218,6 +1229,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "coockery app/coockery app.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_ASSET_PATHS = "\"coockery app/Preview Content\"";
 				GENERATE_INFOPLIST_FILE = NO;
