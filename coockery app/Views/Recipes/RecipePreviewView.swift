@@ -195,6 +195,7 @@ struct RecipePreviewView: View {
                             .foregroundStyle(scaleFactor <= 0.5 ? AppColor.textMuted : AppColor.accent)
                     }
                     .disabled(scaleFactor <= 0.5)
+                    .accessibilityLabel("Decrease servings")
 
                     Text(scaleFactor == 1.0 ? "×1" : scaleFactor.truncatingRemainder(dividingBy: 1) == 0 ? "×\(Int(scaleFactor))" : "×\(String(format: "%.1f", scaleFactor))")
                         .font(AppFont.text(14, weight: .semibold))
@@ -210,6 +211,7 @@ struct RecipePreviewView: View {
                             .foregroundStyle(scaleFactor >= 4.0 ? AppColor.textMuted : AppColor.accent)
                     }
                     .disabled(scaleFactor >= 4.0)
+                    .accessibilityLabel("Increase servings")
                 }
             }
         }

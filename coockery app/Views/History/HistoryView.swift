@@ -218,6 +218,8 @@ struct HistoryView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .glassEffect(.regular.tint(AppColor.accent.opacity(0.14)), in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Rated \(rating) out of 5. Tap the cook to edit.")
     }
 
     /// Look up the persisted Recipe for a session and present the preview. If the
