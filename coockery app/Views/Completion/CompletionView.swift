@@ -33,7 +33,7 @@ struct CompletionView: View {
 
             // Radial glow
             RadialGradient(
-                colors: [Color(hex: "D9663F").opacity(0.18), Color(hex: "D9663F").opacity(0)],
+                colors: [AppColor.accent.opacity(0.18), AppColor.accent.opacity(0)],
                 center: .top,
                 startRadius: 0,
                 endRadius: 190
@@ -105,7 +105,7 @@ struct CompletionView: View {
                 .frame(width: 240, height: 240)
                 .clipShape(Circle())
                 .overlay(Circle().strokeBorder(Color.black.opacity(0.06), lineWidth: 1))
-                .shadow(color: Color(hex: "B85838").opacity(0.3), radius: 30, y: 20)
+                .shadow(color: AppColor.accentPress.opacity(0.3), radius: 30, y: 20)
                 .accessibilityLabel("Photo of \(recipe.name)")
         } else {
             ZStack {

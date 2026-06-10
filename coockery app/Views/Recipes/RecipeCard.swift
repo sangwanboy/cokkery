@@ -25,7 +25,7 @@ struct RecipeCard: View {
                                 .kerning(0.6)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(Capsule().fill(Color.white.opacity(0.92)))
+                                .background(Capsule().fill(AppColor.backgroundElevated.opacity(0.92)))
                         }
                         if isAlmostThere && !isBestMatch {
                             HStack(spacing: 4) {

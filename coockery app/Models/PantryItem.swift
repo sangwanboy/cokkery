@@ -145,7 +145,7 @@ extension PantryItem {
     var agingColor: Color {
         switch agingTier {
         case .fresh, .unknown: return AppColor.textMuted
-        case .useSoon:         return Color(hex: "E09C35")   // amber
+        case .useSoon:         return AppColor.warning
         case .useNow:          return AppColor.error
         }
     }
