@@ -147,9 +147,14 @@ final class VoiceControlService {
                                                confidence: result.bestTranscription.segments.last?.confidence ?? 0)
                     }
                     if error != nil || result?.isFinal == true {
+                        // Capture active state before stopListening() resets it to .idle.
+                        let wasListening = self.state == .listening || self.state == .listeningNetwork
                         self.stopListening()
                         // Restart for continuous listening (re-arm after each utterance).
-                        if self.state != .idle && self.isEnabled {
+                        // wasListening distinguishes a naturally-ending recognition session
+                        // (re-arm) from an external stopListening() triggered by onDisappear
+                        // or scenePhase .background (no re-arm in those cases).
+                        if wasListening && self.isEnabled {
                             await self.startListening()
                         }
                     }

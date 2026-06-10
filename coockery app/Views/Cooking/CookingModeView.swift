@@ -62,6 +62,10 @@ struct CookingModeView: View {
             switch phase {
             case .active:
                 vm?.consumePendingLiveActivityRequests()
+                // Re-arm voice control after a background/foreground cycle.
+                // stopListening() is called on .background; startListening() is guarded
+                // by isEnabled and authorization, so it's safe to call unconditionally here.
+                Task { await VoiceControlService.shared.startListening() }
             case .background:
                 // Restore idle timer immediately on background so a force-quit (which
                 // transitions to background without triggering onDisappear) doesn't leave
