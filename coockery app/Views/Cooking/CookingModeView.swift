@@ -255,6 +255,13 @@ struct CookingModeView: View {
                 trailingText: "→",
                 action: { vm.advanceStep() }
             )
+            // Parsed-timer offer: shown only when the step has no built-in timer AND the
+            // parser found a duration. The cook taps to start; it disappears once accepted.
+            if let offer = vm.parsedTimerOffer {
+                GhostButton("Start \(offer.label) timer", systemIcon: "timer", tone: .accent) {
+                    vm.acceptParsedTimerOffer()
+                }
+            }
             HStack {
                 if vm.currentStep.requiresPhotoCheck {
                     GhostButton("Check with photo", systemIcon: "camera.fill", tone: .accent) {

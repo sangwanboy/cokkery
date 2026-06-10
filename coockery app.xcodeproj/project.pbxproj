@@ -46,6 +46,7 @@
 		424482D8829D4C0867A2460E /* TypingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E07301A95382544DD06DDD /* TypingIndicator.swift */; };
 		42D54572C53822E1B77DE38F /* UsageMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2147F40A137B72D45A660975 /* UsageMeter.swift */; };
 		450A42B2F0067C11802EBB60 /* DonenessResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FDA9D5789072FF66E0F905F /* DonenessResult.swift */; };
+		4DE5D11ADB014E3DC13631EC /* TimerParseServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC8149E753F765AED2E96F1B /* TimerParseServiceTests.swift */; };
 		51CDBFBBB846F354313642D5 /* AppColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C667BDB1C5E5EFEC595C8584 /* AppColor.swift */; };
 		5497C79FB91AEBC99636F133 /* CookingLiveActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839778E4B2C390E3317354A4 /* CookingLiveActivityIntents.swift */; };
 		5548E4DDC459FE6F239C9852 /* LoadingShimmer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1F30A64A6E8909EED7DEF7 /* LoadingShimmer.swift */; };
@@ -64,6 +65,7 @@
 		7C6E05211AF6154B33299E71 /* ChatRole.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382D0603523078DAE3C0CCC1 /* ChatRole.swift */; };
 		7F5BE4F5A614E3499FE9842C /* RecipeChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156BD377925E61BA4A3C3C7F /* RecipeChatMessage.swift */; };
 		7F95839E5BF3A335AA72C918 /* TimerRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E4BE4D491930C91014BB19 /* TimerRing.swift */; };
+		85423BD74242E04C516BEEEB /* TimerParseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1B659A3D048655B8191DC9 /* TimerParseService.swift */; };
 		87B9B124CE9D29A54BD819FD /* CornerBrackets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6031AC74A7D8DA54EB3C4CA3 /* CornerBrackets.swift */; };
 		88D80C0F8718196CB1F36922 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 41FCC48FDD51425A43B72042 /* Inter-Medium.ttf */; };
 		892D30D1E20BD97AED2C09FC /* RecipeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A4FD69A019CEC046B35A14 /* RecipeCard.swift */; };
@@ -199,6 +201,7 @@
 		44A204FFB61E1198E4840F08 /* EpicureGrounding.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EpicureGrounding.swift; sourceTree = "<group>"; };
 		46C6DFB52B0ECD7AEBB9919D /* CookingStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStep.swift; sourceTree = "<group>"; };
 		486AFAD92B564FD309916632 /* AppSpacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSpacing.swift; sourceTree = "<group>"; };
+		4C1B659A3D048655B8191DC9 /* TimerParseService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TimerParseService.swift; sourceTree = "<group>"; };
 		4CAC1FA64400CDFAD4E3B5A1 /* HomeViewModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeViewModelTests.swift; sourceTree = "<group>"; };
 		4CCA94842F93BEDFD2B1772B /* PersistenceSave.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PersistenceSave.swift; sourceTree = "<group>"; };
 		4D8618C707AA0CF8E4148555 /* CokkerySchemaV1.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CokkerySchemaV1.swift; sourceTree = "<group>"; };
@@ -269,6 +272,7 @@
 		C83AEC80678BC5FD5C5266B8 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		CA4F60F782604F94ECC632B0 /* PlateHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateHero.swift; sourceTree = "<group>"; };
 		CB979528F99C8554282719FA /* Inter-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Inter-Bold.ttf"; sourceTree = "<group>"; };
+		CC8149E753F765AED2E96F1B /* TimerParseServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TimerParseServiceTests.swift; sourceTree = "<group>"; };
 		D067D2523B825B58C519CBD1 /* RecipeChatViewModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecipeChatViewModelTests.swift; sourceTree = "<group>"; };
 		D1AE2C15A63AB21B0D949384 /* TimerSoundService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerSoundService.swift; sourceTree = "<group>"; };
 		D5ECA1A0FE7DB3651D656F4A /* CokkeryMigrationPlan.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CokkeryMigrationPlan.swift; sourceTree = "<group>"; };
@@ -580,6 +584,7 @@
 				D067D2523B825B58C519CBD1 /* RecipeChatViewModelTests.swift */,
 				A85D8048A054F086665FDCCC /* CookingViewModelTests.swift */,
 				B15327EE76108290EB56BEF9 /* CookModeA1Tests.swift */,
+				CC8149E753F765AED2E96F1B /* TimerParseServiceTests.swift */,
 			);
 			path = "coockery appTests";
 			sourceTree = "<group>";
@@ -623,6 +628,7 @@
 				C707F43F4EC97924A4F3EF74 /* StringSanitizer.swift */,
 				4CCA94842F93BEDFD2B1772B /* PersistenceSave.swift */,
 				8D20FA0EC21F960DCA0C7BAD /* ContextualChipService.swift */,
+				4C1B659A3D048655B8191DC9 /* TimerParseService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -841,6 +847,7 @@
 				FF48888F957C07A32780B4C6 /* RecipeChatViewModelTests.swift in Sources */,
 				1307BBF67E0EDB34350F6231 /* CookingViewModelTests.swift in Sources */,
 				387C1466CBC5FC2876751CC8 /* CookModeA1Tests.swift in Sources */,
+				4DE5D11ADB014E3DC13631EC /* TimerParseServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -934,6 +941,7 @@
 				B6FABBAB37F0C89013E72C4E /* PersistenceSave.swift in Sources */,
 				07FD5107B7EA0E8BF9C99668 /* FlowLayout.swift in Sources */,
 				C9AF4995003A74B9421933FE /* ContextualChipService.swift in Sources */,
+				85423BD74242E04C516BEEEB /* TimerParseService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

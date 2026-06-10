@@ -143,5 +143,9 @@ remove_file(views_recipes, 'RecipeSuggestionsView.swift', app)
 ensure_file(services, 'ContextualChipService.swift', app, :source)
 ensure_file(tests_grp, 'CookModeA1Tests.swift', test, :source)
 
+# A2
+ensure_file(services, 'TimerParseService.swift', app, :source)
+ensure_file(tests_grp, 'TimerParseServiceTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

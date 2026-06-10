@@ -49,6 +49,7 @@ final class CookingViewModel {
         autostartTimerIfNeeded()
         precomputeGlanceLabels()
         refreshContextualChips()
+        refreshParsedTimer()
     }
 
     /// Generate ultra-short Live Activity labels on-device for any step lacking its own
@@ -149,6 +150,7 @@ final class CookingViewModel {
         chat.updateCurrentStep(currentStep)
         autostartTimerIfNeeded()
         refreshContextualChips()
+        refreshParsedTimer()
     }
 
     /// Navigate to the previous step. Stops the current timer (preserving the step label
@@ -165,6 +167,7 @@ final class CookingViewModel {
         chat.updateCurrentStep(currentStep)
         autostartTimerIfNeeded()
         refreshContextualChips()
+        refreshParsedTimer()
     }
 
     /// Step-aware chip suggestions, regenerated on step entry by ContextualChipService.
@@ -180,6 +183,35 @@ final class CookingViewModel {
             let chips = await ContextualChipService.shared.chips(for: self.currentStep)
             self.contextualChips = chips
         }
+    }
+
+    // MARK: — A2: Parsed timer offer
+
+    /// A timer duration parsed from the current step's instruction text, only set when
+    /// timerSeconds == 0 (i.e., Gemini didn't set an explicit timer for this step).
+    /// Displayed as an offer chip in the action row; nil means no offer.
+    private(set) var parsedTimerOffer: TimerParseService.ParseResult? = nil
+
+    /// Parse the current step's instruction for a timer duration and store the result
+    /// as parsedTimerOffer. Only runs when the step has no existing timer (timerSeconds == 0).
+    /// Fire-and-forget from advanceStep()/goBack()/init.
+    func refreshParsedTimer() {
+        guard currentStep.timerSeconds == 0 else {
+            parsedTimerOffer = nil
+            return
+        }
+        Task { [weak self] in
+            guard let self else { return }
+            let result = await TimerParseService.parse(self.currentStep.instruction)
+            self.parsedTimerOffer = result
+        }
+    }
+
+    /// Accept the parsed-timer offer: start the timer and dismiss the chip.
+    func acceptParsedTimerOffer() {
+        guard let offer = parsedTimerOffer else { return }
+        parsedTimerOffer = nil   // dismiss the chip
+        timer.start(seconds: offer.seconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep))
     }
 
     func presentDonenessCheck() {
