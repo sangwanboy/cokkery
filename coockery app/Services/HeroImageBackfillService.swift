@@ -29,7 +29,7 @@ final class HeroImageBackfillService {
         for recipe in missing {
             let dto = RecipeDTO(from: recipe)
             let display = RecipeDisplay(recipe: dto)
-            RecipeImageService.shared.enqueue(for: display, client: client, context: context)
+            RecipeImageService.shared.enqueue(for: display, client: client, context: context, priority: .backfill)
         }
     }
 }

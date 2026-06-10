@@ -14,6 +14,10 @@ struct CompletionView: View {
     @State private var heroImageData: Data?
     @State private var heroLoading = false
     @State private var heroError: String?
+    /// Continuation fed by the `.onChange(of: existingModel?.heroImageData)` modifier below.
+    /// Allows `generateHeroIfNeeded` to `await` a reactive back-write signal with a timeout
+    /// instead of sleeping for a fixed duration.
+    @State private var heroDataContinuation: AsyncStream<Data>.Continuation?
     @State private var pendingRating: Int? = nil
     @State private var pendingNotes: String = ""
     @State private var showDepletionSheet = false
@@ -81,9 +85,12 @@ struct CompletionView: View {
         .task { await generateHeroIfNeeded() }
         // If the back-write from HomeView lands while we're rendering (or even mid-generate),
         // pick it up reactively instead of waiting for a fresh fetch.
+        // Also feeds `heroDataContinuation` so `generateHeroIfNeeded` can await the signal.
         .onChange(of: existingModel?.heroImageData) { _, newData in
-            if heroImageData == nil, let data = newData {
-                heroImageData = data
+            if let data = newData {
+                heroDataContinuation?.yield(data)
+                heroDataContinuation?.finish()
+                if heroImageData == nil { heroImageData = data }
             }
         }
         .sheet(isPresented: $showDepletionSheet) {
@@ -130,16 +137,32 @@ struct CompletionView: View {
             heroImageData = cached
             return
         }
-        // The parallel image-generation task kicked off from HomeView may still be in flight
-        // — give it a moment to land its back-write before we trigger a fresh Gemini call.
-        // 1.2 seconds is enough that fast-finishing generations get used; slow ones still
-        // fall through to the regenerate path below.
-        try? await Task.sleep(for: .milliseconds(1200))
-        if let cached = existingModel?.heroImageData {
-            heroImageData = cached
+
+        // Observe the reactive back-write signal with a 10s cap.
+        // The `.onChange(of: existingModel?.heroImageData)` modifier (above) feeds
+        // `heroDataContinuation` on the @MainActor thread whenever SwiftData pushes a write
+        // from any `RecipeImageService` path. We await that signal here instead of sleeping.
+        let observed: Data? = await withTaskGroup(of: Data?.self) { group in
+            group.addTask { @MainActor in
+                await AsyncStream<Data> { continuation in
+                    self.heroDataContinuation = continuation
+                }.first(where: { _ in true })
+            }
+            group.addTask {
+                try? await Task.sleep(for: .seconds(10))
+                return nil   // timeout arm
+            }
+            let result = await group.next()
+            group.cancelAll()
+            await MainActor.run { self.heroDataContinuation = nil }
+            return result ?? nil
+        }
+        if let data = observed {
+            heroImageData = data
             return
         }
 
+        // Timeout path: fire a fresh generation only if still nil.
         guard heroImageData == nil, !heroLoading else { return }
         heroLoading = true
         defer { heroLoading = false }

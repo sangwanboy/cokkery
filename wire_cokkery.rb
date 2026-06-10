@@ -224,5 +224,8 @@ ensure_file(home_grp, 'DinnerPlanningView.swift', app, :source)
 ensure_file(tests_grp, 'DinnerPlanStoreTests.swift', test, :source)
 ensure_file(tests_grp, 'DinnerPlanningViewModelTests.swift', test, :source)
 
+# ---- H1: RecipeImageServiceTests (Phase 5 hardening) ----
+ensure_file(tests_grp, 'RecipeImageServiceTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

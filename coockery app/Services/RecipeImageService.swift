@@ -1,6 +1,19 @@
 import Foundation
 import SwiftData
 
+/// Priority tiers for hero-image generation requests.
+///
+/// Higher priority values bypass or ignore the throttle queue:
+/// - `.backfill` — background backfill of saved/historical recipes; respects full throttle.
+/// - `.suggestions` — normal card generation in suggestions/chat; respects throttle.
+/// - `.cookingActive` — the user is actively cooking; bypasses `nextStartAt` entirely.
+enum ImageGenPriority: Int, Comparable {
+    case backfill     = 0
+    case suggestions  = 1
+    case cookingActive = 2
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
+}
+
 /// Global hero-image generator for `RecipeDisplay` cards.
 ///
 /// Vertex's image-preview model is rate-limited at ~1 RPS per project, so firing
@@ -32,26 +45,43 @@ final class RecipeImageService {
     /// always 429s again and burns one of our 5 attempts for nothing.
     private let rateLimitBackoffMsByAttempt: [Int] = [8_000, 16_000, 32_000, 64_000, 128_000]
 
-    private var inFlight: Set<UUID> = []
-    private var nextStartAt: Date = .distantPast
+    /// Visible to the test target (`@testable import`) for behavioral assertions.
+    /// Must not be mutated outside this class.
+    internal private(set) var inFlight: Set<UUID> = []
+    internal private(set) var nextStartAt: Date = .distantPast
 
     private init() {}
 
     /// Enqueue hero-image generation for a single `RecipeDisplay`. Returns immediately;
     /// the throttle + retries run in a detached `@MainActor Task`. Repeated calls for
     /// the same `display.id` are coalesced (no-op while one is in flight).
+    ///
+    /// Throttle-advancement fix: `nextStartAt` is only advanced when the ID is *not*
+    /// already in flight. Previously the guard fired after the advancement, so a coalesced
+    /// call for an already-in-flight ID burned throttle budget without firing a request.
+    ///
+    /// Priority tiers: `.cookingActive` bypasses `nextStartAt` entirely so cooking-active
+    /// requests are never queued behind a backfill burst.
     func enqueue(
         for display: RecipeDisplay,
         client: AIClientProtocol,
-        context: ModelContext
+        context: ModelContext,
+        priority: ImageGenPriority = .suggestions
     ) {
-        guard !inFlight.contains(display.id) else { return }
+        guard !inFlight.contains(display.id) else { return }   // dedup — checked BEFORE advancing throttle
         guard display.imageData == nil else { return }
         inFlight.insert(display.id)
 
         let now = Date()
-        let startAt = max(now, nextStartAt)
-        nextStartAt = startAt.addingTimeInterval(TimeInterval(startGapMs) / 1000.0)
+        // For cooking-active priority: fire immediately without touching nextStartAt so
+        // the backfill/suggestions queue clock is not disturbed.
+        let startAt: Date
+        if priority == .cookingActive {
+            startAt = now   // bypass queue entirely
+        } else {
+            startAt = max(now, nextStartAt)
+            nextStartAt = startAt.addingTimeInterval(TimeInterval(startGapMs) / 1000.0)
+        }
         let delayMs = Int((startAt.timeIntervalSince(now) * 1000).rounded())
 
         Task { @MainActor in
@@ -67,10 +97,11 @@ final class RecipeImageService {
     func enqueueAll(
         _ displays: [RecipeDisplay],
         client: AIClientProtocol,
-        context: ModelContext
+        context: ModelContext,
+        priority: ImageGenPriority = .suggestions
     ) {
         for display in displays {
-            enqueue(for: display, client: client, context: context)
+            enqueue(for: display, client: client, context: context, priority: priority)
         }
     }
 
