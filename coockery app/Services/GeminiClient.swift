@@ -83,7 +83,7 @@ final class GeminiClient: AIClientProtocol {
         let safeDish = StringSanitizer.clean(dishName, maxLen: 256)
         let eq      = PromptBuilder.equipmentClause()
         let grnd    = PromptBuilder.epicureGroundingClauseForDish(safeDish, grounding: grounding)
-        let schema  = PromptBuilder.stepSchemaJSON()
+        let schema  = PromptBuilder.stepSchemaJSONForDish()
         let system = """
         You are a cooking assistant. The user wants to cook a specific dish: "\(safeDish)". Suggest 3 to 5 realistic interpretations of this dish at varying complexity (e.g., classic, quick weeknight, vegetarian, restaurant-style). \(eq) \(grnd) Return ONLY valid JSON in this exact shape, no prose, no markdown fences:
 

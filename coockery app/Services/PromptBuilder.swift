@@ -9,6 +9,8 @@ enum PromptBuilder {
 
     /// The canonical step-schema JSON example, inlined into the system prompt.
     /// Contains timerSeconds and requiresPhotoCheck — tested by PromptBuilderTests.
+    /// Use for ingredient-mode (suggestRecipes): matchedIngredients and missingIngredients
+    /// reflect the user's pantry split.
     static func stepSchemaJSON() -> String {
         return """
         {
@@ -24,6 +26,33 @@ enum PromptBuilder {
               "steps": [
                 {"order": 1, "instruction": "Bring a pot of salted water to a boil.", "label": "Boil water", "timerSeconds": 0, "requiresPhotoCheck": false, "donenessIndicators": null},
                 {"order": 2, "instruction": "Cook pasta until al dente.", "label": "Cook pasta", "timerSeconds": 540, "requiresPhotoCheck": true, "donenessIndicators": "Slightly firm to the bite."}
+              ]
+            }
+          ]
+        }
+        """
+    }
+
+    /// Dish-mode step-schema JSON example, inlined into the suggestRecipesForDish system prompt.
+    /// The user has NOT shared their pantry, so matchedIngredients is always empty and
+    /// missingIngredients lists everything needed. This example is a stronger signal than
+    /// the prose rule — using the ingredient-mode example here would cause the model to
+    /// populate matchedIngredients incorrectly for dish-mode results.
+    static func stepSchemaJSONForDish() -> String {
+        return """
+        {
+          "recipes": [
+            {
+              "name": "Classic Carbonara",
+              "description": "Roman-style with guanciale, pecorino, and egg",
+              "totalMinutes": 25,
+              "difficulty": "medium",
+              "ingredients": [],
+              "matchedIngredients": [],
+              "missingIngredients": ["spaghetti", "guanciale", "pecorino", "egg yolks"],
+              "steps": [
+                {"order": 1, "instruction": "Bring a pot of salted water to a boil.", "label": "Boil water", "timerSeconds": 0, "requiresPhotoCheck": false, "donenessIndicators": null},
+                {"order": 2, "instruction": "Cook spaghetti until al dente.", "label": "Cook pasta", "timerSeconds": 540, "requiresPhotoCheck": true, "donenessIndicators": "Slightly firm to the bite."}
               ]
             }
           ]
