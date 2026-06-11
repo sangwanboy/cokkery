@@ -23,6 +23,9 @@ struct CompletionView: View {
     @State private var showDepletionSheet = false
     @State private var depletionItems: [PantryItem] = []
     @State private var depletionShownThisSession = false
+    @State private var isPreparingShare = false
+    @State private var showShareSheet = false
+    @State private var shareItems: [Any] = []
 
     private var existingModel: Recipe? {
         existingRecipes.first(where: { $0.id == recipe.id })
@@ -101,6 +104,9 @@ struct CompletionView: View {
             )
             .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showShareSheet) {
+            ShareSheet(items: shareItems)
+        }
     }
 
     @ViewBuilder
@@ -111,7 +117,7 @@ struct CompletionView: View {
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 240, height: 240)
                 .clipShape(Circle())
-                .overlay(Circle().strokeBorder(Color.black.opacity(0.06), lineWidth: 1))
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.06), lineWidth: 1))
                 .shadow(color: AppColor.accentPress.opacity(0.3), radius: 30, y: 20)
                 .accessibilityLabel("Photo of \(recipe.name)")
         } else {
@@ -119,7 +125,7 @@ struct CompletionView: View {
                 PlateHero()
                 if heroLoading {
                     Circle()
-                        .fill(Color.black.opacity(0.15))
+                        .fill(Color.primary.opacity(0.15))
                         .frame(width: 240, height: 240)
                     ProgressView()
                         .progressViewStyle(.circular)
@@ -231,6 +237,16 @@ struct CompletionView: View {
                     .onChange(of: pendingNotes) { _, _ in persistRatingAndNotes() }
             }
 
+            // Share button — waits for heroImageData; gradient fallback after 5s
+            Button {
+                shareItem()
+            } label: {
+                Label(isPreparingShare ? "Preparing…" : "Share dish",
+                      systemImage: isPreparingShare ? "hourglass" : "square.and.arrow.up")
+            }
+            .disabled(isPreparingShare)
+            .accessibilityLabel(isPreparingShare ? "Preparing share" : "Share this dish")
+
             PrimaryButton(
                 isFavorited ? "Favorited" : "Add to favorites",
                 systemIcon: isFavorited ? "heart.fill" : "heart"
@@ -259,6 +275,44 @@ struct CompletionView: View {
         session.rating = pendingRating
         session.notes = pendingNotes.isEmpty ? nil : pendingNotes
         save(context)
+    }
+
+    private func shareItem() {
+        isPreparingShare = true
+        Task {
+            // Wait up to 5s for the hero image; fall back to nil if still unavailable.
+            let deadline = Date().addingTimeInterval(5)
+            while heroImageData == nil, Date() < deadline {
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+            var items: [Any] = ["\(recipe.name) — made with Cokkery"]
+            if let data = heroImageData,
+               let composed = compositeWithWatermark(data) {
+                items.insert(composed, at: 0)
+            }
+            shareItems = items
+            isPreparingShare = false
+            showShareSheet = true
+        }
+    }
+
+    private func compositeWithWatermark(_ imageData: Data) -> UIImage? {
+        guard let base = UIImage(data: imageData) else { return nil }
+        let renderer = UIGraphicsImageRenderer(size: base.size)
+        return renderer.image { _ in
+            base.draw(at: .zero)
+            let text = "Cokkery"
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(ofSize: base.size.width * 0.04, weight: .semibold),
+                .foregroundColor: UIColor.white.withAlphaComponent(0.75)
+            ]
+            let size = text.size(withAttributes: attrs)
+            let margin = base.size.width * 0.03
+            text.draw(at: CGPoint(
+                x: base.size.width - size.width - margin,
+                y: base.size.height - size.height - margin
+            ), withAttributes: attrs)
+        }
     }
 
     private func toggleFavorite() {

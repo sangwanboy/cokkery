@@ -71,12 +71,17 @@ struct RecipeDTO: Codable, Hashable, Identifiable {
     var matchedIngredients: [String]
     var missingIngredients: [String]
     var steps: [CookingStepDTO]
+    /// True when Epicure grounding contributed a non-empty pairingClause to this recipe's
+    /// generation call. Wire-format only — not persisted to SwiftData Recipe @Model.
+    var epicureGrounded: Bool = false
 
     enum CodingKeys: String, CodingKey {
         case id, name
         case summary = "description"
         case totalMinutes, difficulty, heroImageURL
         case matchedIngredients, missingIngredients, steps
+        // epicureGrounded is NOT in CodingKeys — it is set by GeminiClient post-decode,
+        // not read from JSON (Gemini does not return it).
     }
 
     init(
@@ -88,7 +93,8 @@ struct RecipeDTO: Codable, Hashable, Identifiable {
         heroImageURL: URL? = nil,
         matchedIngredients: [String] = [],
         missingIngredients: [String] = [],
-        steps: [CookingStepDTO] = []
+        steps: [CookingStepDTO] = [],
+        epicureGrounded: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -99,6 +105,7 @@ struct RecipeDTO: Codable, Hashable, Identifiable {
         self.matchedIngredients = matchedIngredients
         self.missingIngredients = missingIngredients
         self.steps = steps
+        self.epicureGrounded = epicureGrounded
     }
 
     init(from decoder: Decoder) throws {

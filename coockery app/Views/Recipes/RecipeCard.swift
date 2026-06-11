@@ -97,7 +97,7 @@ struct RecipeCard: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(isFavorite ? AppColor.accent : .white)
                 .frame(width: 32, height: 32)
-                .glassEffect(.regular.tint(Color.black.opacity(0.2)), in: Circle())
+                .glassEffect(.regular.tint(Color.primary.opacity(0.18)), in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
@@ -131,7 +131,7 @@ struct RecipeCard: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .glassEffect(.regular.tint(Color.black.opacity(0.25)), in: Capsule())
+                            .glassEffect(.regular.tint(Color.primary.opacity(0.22)), in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Retry generating photo")
@@ -144,7 +144,7 @@ struct RecipeCard: View {
                                 .lineLimit(3)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(Capsule().fill(Color.black.opacity(0.32)))
+                                .background(Capsule().fill(Color.primary.opacity(0.28)))
                                 .padding(.horizontal, 12)
                         }
                     }
@@ -161,7 +161,7 @@ struct RecipeCard: View {
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .glassEffect(.regular.tint(Color.black.opacity(0.22)), in: Capsule())
+                    .glassEffect(.regular.tint(Color.primary.opacity(0.20)), in: Capsule())
                 }
             }
         }

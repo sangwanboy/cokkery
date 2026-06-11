@@ -21,6 +21,7 @@ struct RecipePreviewView: View {
 
     @State private var scaleFactor: Double = 1.0
     @State private var addedToList: Bool = false
+    @State private var showPrivacyExplainer = false
 
     var body: some View {
         GeometryReader { geo in
@@ -84,6 +85,9 @@ struct RecipePreviewView: View {
             if hasDonenessCheck {
                 trustPill(icon: "camera.viewfinder", text: "Doneness check")
             }
+            if recipe.epicureGrounded {
+                OnDeviceBadge()
+            }
         }
     }
 
@@ -104,19 +108,28 @@ struct RecipePreviewView: View {
     /// Honest provenance line — both a trust signal and a food-safety nudge. Sourced directly
     /// from the deep-research finding that grounding + visible human-judgment cues are what
     /// separate a trustworthy AI cooking app from the "dangerous AI recipe" narrative.
+    /// Tapping opens PrivacyExplainerSheet.
     private var provenanceFooter: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(AppColor.textMuted)
-            Text("AI-suggested and tuned to your kitchen. Trust your senses on doneness and food safety.")
-                .font(AppFont.text(12, weight: .regular))
-                .foregroundStyle(AppColor.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        Button {
+            showPrivacyExplainer = true
+        } label: {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(AppColor.textMuted)
+                Text("AI-suggested and tuned to your kitchen. Trust your senses on doneness and food safety.")
+                    .font(AppFont.text(12, weight: .regular))
+                    .foregroundStyle(AppColor.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .accessibilityLabel("About how Cokkery uses your data")
+        .sheet(isPresented: $showPrivacyExplainer) {
+            PrivacyExplainerSheet()
+        }
     }
 
     private var topBar: some View {

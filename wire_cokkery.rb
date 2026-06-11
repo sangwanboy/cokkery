@@ -231,5 +231,12 @@ ensure_file(tests_grp, 'RecipeImageServiceTests.swift', test, :source)
 ensure_file(services, 'PromptBuilder.swift', app, :source)
 ensure_file(tests_grp, 'PromptBuilderTests.swift', test, :source)
 
+# ---- H3: Share dish + trust layer + parked dark-mode fixes ----
+shared_views = root_group['Views']['Shared']
+ensure_file(shared_views, 'ShareSheet.swift', app, :source)
+ensure_file(shared_views, 'OnDeviceBadge.swift', app, :source)
+ensure_file(shared_views, 'PrivacyExplainerSheet.swift', app, :source)
+ensure_file(tests_grp, 'TrustLayerTests.swift', test, :source)
+
 proj.save
 puts 'Saved.'

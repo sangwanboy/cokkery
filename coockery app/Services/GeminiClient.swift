@@ -73,7 +73,11 @@ final class GeminiClient: AIClientProtocol {
             throw AIClientError.parsing("recipe list (no JSON found in: \(text.prefix(140)))")
         }
         do {
-            return try JSONDecoder().decode(RecipeListPayload.self, from: jsonData).recipes
+            var recipes = try JSONDecoder().decode(RecipeListPayload.self, from: jsonData).recipes
+            if !grnd.isEmpty {
+                recipes = recipes.map { dto in var r = dto; r.epicureGrounded = true; return r }
+            }
+            return recipes
         } catch {
             throw AIClientError.parsing("recipe list: \(error.localizedDescription)")
         }
@@ -110,7 +114,11 @@ final class GeminiClient: AIClientProtocol {
             throw AIClientError.parsing("recipe list for dish (no JSON found in: \(text.prefix(140)))")
         }
         do {
-            return try JSONDecoder().decode(RecipeListPayload.self, from: jsonData).recipes
+            var recipes = try JSONDecoder().decode(RecipeListPayload.self, from: jsonData).recipes
+            if !grnd.isEmpty {
+                recipes = recipes.map { dto in var r = dto; r.epicureGrounded = true; return r }
+            }
+            return recipes
         } catch {
             throw AIClientError.parsing("recipe list for dish: \(error.localizedDescription)")
         }
@@ -213,7 +221,11 @@ final class GeminiClient: AIClientProtocol {
         }
         do {
             let payload = try JSONDecoder().decode(RecipeChatReplyPayload.self, from: jsonData)
-            return RecipeChatReply(reply: payload.reply, recipes: payload.recipes)
+            var recipes = payload.recipes
+            if !pairingClause.isEmpty && !recipes.isEmpty {
+                recipes = recipes.map { dto in var r = dto; r.epicureGrounded = true; return r }
+            }
+            return RecipeChatReply(reply: payload.reply, recipes: recipes)
         } catch {
             throw AIClientError.parsing("recipe chat: \(error.localizedDescription)")
         }

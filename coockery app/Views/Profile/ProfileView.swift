@@ -12,6 +12,7 @@ struct ProfileView: View {
     @State private var dinnerReminderOn = false
     @State private var dinnerReminderDenied = false
     @State private var voice = VoiceControlService.shared
+    @State private var showPrivacyExplainer = false
 
     var body: some View {
         NavigationStack {
@@ -29,6 +30,7 @@ struct ProfileView: View {
                     equipmentCard
                     dinnerReminderCard
                     voiceControlCard
+                    privacyCard
                     timerSoundCard
                     Spacer()
                 }
@@ -267,6 +269,36 @@ struct ProfileView: View {
                 }
             }
             .padding(.top, 4)
+        }
+        .cardStyle(padding: 16)
+    }
+
+    private var privacyCard: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            Text("Privacy").font(AppFont.headline).foregroundStyle(AppColor.textPrimary)
+            Button {
+                showPrivacyExplainer = true
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("How Cokkery uses your data")
+                            .font(AppFont.text(15, weight: .medium))
+                            .foregroundStyle(AppColor.textPrimary)
+                        Text("On-device AI, taste profile, and Vertex AI explained.")
+                            .font(AppFont.text(13, weight: .regular))
+                            .foregroundStyle(AppColor.textMuted)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(AppColor.textMuted)
+                }
+                .padding(AppSpacing.smPlus)
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: AppRadius.card))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("How Cokkery uses your data")
+            .sheet(isPresented: $showPrivacyExplainer) { PrivacyExplainerSheet() }
         }
         .cardStyle(padding: 16)
     }
