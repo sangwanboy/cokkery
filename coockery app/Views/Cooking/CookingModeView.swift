@@ -62,6 +62,13 @@ struct CookingModeView: View {
             VoiceControlService.shared.stopListening()
             vm?.unregisterLiveActivityHandlers()
             vm?.timer.stop()
+            // Mark the session as abandoned so the "Resume cooking" card
+            // on Home disappears immediately rather than waiting for the
+            // next call to persistOrResumeSession().
+            if session?.isComplete == false {
+                session?.endedAt = .now
+                save(context)
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

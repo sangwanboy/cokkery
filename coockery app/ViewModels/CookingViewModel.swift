@@ -231,7 +231,7 @@ final class CookingViewModel {
     func acceptParsedTimerOffer() {
         guard let offer = parsedTimerOffer else { return }
         parsedTimerOffer = nil   // dismiss the chip
-        timer.start(seconds: offer.seconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep))
+        timer.start(seconds: offer.seconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep), requiresPhotoCheck: currentStep.requiresPhotoCheck)
     }
 
     func presentDonenessCheck() {
@@ -269,7 +269,7 @@ final class CookingViewModel {
         switch timer.state {
         case .running: timer.pause()
         case .paused:  timer.resume()
-        case .idle:    timer.start(seconds: currentStep.timerSeconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep))
+        case .idle:    timer.start(seconds: currentStep.timerSeconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep), requiresPhotoCheck: currentStep.requiresPhotoCheck)
         case .finished: break
         }
     }
@@ -287,7 +287,7 @@ final class CookingViewModel {
     private func autostartTimerIfNeeded() {
         if currentStep.timerSeconds > 0 {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            timer.start(seconds: currentStep.timerSeconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep))
+            timer.start(seconds: currentStep.timerSeconds, recipeName: recipe.name, stepLabel: activityLabel(for: currentStep), requiresPhotoCheck: currentStep.requiresPhotoCheck)
         } else {
             timer.stop()
         }

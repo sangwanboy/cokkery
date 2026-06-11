@@ -83,15 +83,22 @@ struct CookryLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if isDone(context) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "bell.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                            Text("Time's up — back to the kitchen.")
-                                .font(.system(size: 14, weight: .medium))
-                            Spacer()
+                        Link(destination: URL(string: "cokkery://cooking")!) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "bell.fill")
+                                    .font(.system(size: 14, weight: .semibold))
+                                Text(context.state.requiresPhotoCheck
+                                     ? "Time to check doneness 📷"
+                                     : "Time's up — back to the kitchen.")
+                                    .font(.system(size: 14, weight: .medium))
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .opacity(0.5)
+                            }
+                            .foregroundStyle(.orange)
+                            .padding(.top, 4)
                         }
-                        .foregroundStyle(.orange)
-                        .padding(.top, 4)
                     } else {
                         VStack(spacing: 10) {
                             if let frozen = context.state.pausedRemaining {
@@ -164,6 +171,7 @@ struct CookryLiveActivity: Widget {
                 Image(systemName: compactIconName(for: context.state))
                     .foregroundStyle(.orange)
             }
+            .widgetURL(URL(string: "cokkery://cooking")!)
         }
     }
 
@@ -275,6 +283,7 @@ private struct LockScreenView: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 12)
+        .widgetURL(URL(string: "cokkery://cooking")!)
     }
 
     /// Apple-native `Gauge` rendering for the cooking progress. `.accessoryCircularCapacity`
@@ -327,6 +336,9 @@ private extension CookingTimerAttributes.ContentState {
     static var finished: CookingTimerAttributes.ContentState {
         .init(endDate: Date(), isFinished: true, stepLabel: "Plate up")
     }
+    static var donenessFinish: CookingTimerAttributes.ContentState {
+        .init(endDate: Date(), isFinished: true, stepLabel: "Sear chicken", requiresPhotoCheck: true)
+    }
 }
 
 #Preview("Lock Screen", as: .content, using: CookingTimerAttributes.preview) {
@@ -335,6 +347,7 @@ private extension CookingTimerAttributes.ContentState {
     CookingTimerAttributes.ContentState.running
     CookingTimerAttributes.ContentState.almostDone
     CookingTimerAttributes.ContentState.finished
+    CookingTimerAttributes.ContentState.donenessFinish
 }
 
 #Preview("Dynamic Island expanded", as: .dynamicIsland(.expanded), using: CookingTimerAttributes.preview) {
@@ -342,6 +355,7 @@ private extension CookingTimerAttributes.ContentState {
 } contentStates: {
     CookingTimerAttributes.ContentState.running
     CookingTimerAttributes.ContentState.finished
+    CookingTimerAttributes.ContentState.donenessFinish
 }
 
 #Preview("Dynamic Island compact", as: .dynamicIsland(.compact), using: CookingTimerAttributes.preview) {

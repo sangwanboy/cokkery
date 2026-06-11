@@ -246,6 +246,9 @@ ensure_file(schema_grp, 'CokkerySchemaV5.swift', app, :source)
 models_grp = root_group['Models']
 ensure_file(models_grp, 'StoredChatMessage.swift', app, :source)
 
+# ---- LA1: Live Activity / Dynamic Island polish ----
+ensure_file(tests_grp, 'LiveActivityLA1Tests.swift', test, :source)
+
 proj.save
 puts 'Saved.'
 

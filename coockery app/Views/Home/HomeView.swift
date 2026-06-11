@@ -4,6 +4,7 @@ import SwiftData
 struct HomeView: View {
     @Environment(AppEnvironment.self) private var env
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Recipe.createdAt, order: .reverse) private var allRecipes: [Recipe]
     @Query(filter: #Predicate<CookingSession> { $0.isComplete == false && $0.endedAt == nil }, sort: \CookingSession.startedAt, order: .reverse) private var activeSessions: [CookingSession]
     @Query(filter: #Predicate<PantryItem> { !$0.isDepleted }, sort: \PantryItem.addedAt, order: .forward)
@@ -125,6 +126,17 @@ struct HomeView: View {
         .animation(AppMotion.spring, value: vm?.error)
         .task {
             if vm == nil { vm = HomeViewModel(env: env) }
+            // Consume any deep-link that arrived before HomeView was on screen
+            // (cold-launch from Live Activity tap).
+            if CookingActivityCoordinator.shared.consumePendingCookingDeepLink() {
+                openActiveCookingSession()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active,
+               CookingActivityCoordinator.shared.consumePendingCookingDeepLink() {
+                openActiveCookingSession()
+            }
         }
         .sheet(isPresented: $showCamera) {
             IngredientCaptureView { imageData in
@@ -263,6 +275,23 @@ struct HomeView: View {
                 activePantryItems: allPantryItems
             )
         }
+    }
+
+    // MARK: - Deep-link routing
+
+    /// Route to the active CookingSession, if one exists.
+    /// Called from the `cokkery://cooking` deep-link handler (onOpenURL in AppEntry.swift).
+    private func openActiveCookingSession() {
+        guard let session = activeSessions.first else { return }
+        let recipeID = session.recipeID
+        let descriptor = FetchDescriptor<Recipe>(
+            predicate: #Predicate { $0.id == recipeID }
+        )
+        guard let model = try? context.fetch(descriptor).first else { return }
+        activeSession = ActiveSession(
+            recipe: RecipeDTO(from: model),
+            heroImageData: model.heroImageData
+        )
     }
 
     // MARK: - Components

@@ -29,14 +29,15 @@ final class LiveActivityService {
     ///
     /// **Sequencing matters.** All ends are awaited inside the same Task as the new request
     /// so the OS never has two of our activities at once.
-    func start(recipeName: String, stepLabel: String?, endDate: Date, totalSeconds: Int) {
+    func start(recipeName: String, stepLabel: String?, endDate: Date, totalSeconds: Int, requiresPhotoCheck: Bool = false) {
         guard isAvailable else { return }
         current = nil
         let attributes = CookingTimerAttributes(recipeName: recipeName, totalSeconds: totalSeconds)
         let state = CookingTimerAttributes.ContentState(
             endDate: endDate,
             isFinished: false,
-            stepLabel: stepLabel
+            stepLabel: stepLabel,
+            requiresPhotoCheck: requiresPhotoCheck
         )
         Task { @MainActor in
             for activity in Activity<CookingTimerAttributes>.activities {

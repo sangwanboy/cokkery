@@ -56,6 +56,13 @@ struct coockery_appApp: App {
                 }
             }
             .animation(.easeInOut(duration: 0.35), value: prefs.hasOnboarded)
+            .onOpenURL { url in
+                guard url.scheme == "cokkery",
+                      url.host == "cooking" else { return }
+                Task { @MainActor in
+                    CookingActivityCoordinator.shared.requestCookingDeepLink()
+                }
+            }
         }
     }
 

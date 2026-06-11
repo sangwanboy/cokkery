@@ -24,6 +24,7 @@ final class TimerService {
     // can show the recipe and current step. Optional: when nil, no Live Activity is requested.
     private var activityRecipeName: String?
     private var activityStepLabel: String?
+    private var activityRequiresPhotoCheck: Bool = false
 
     var progress: Double {
         guard totalSeconds > 0 else { return 0 }
@@ -31,7 +32,7 @@ final class TimerService {
         return max(0, min(1, elapsed / Double(totalSeconds)))
     }
 
-    func start(seconds: Int, recipeName: String? = nil, stepLabel: String? = nil) {
+    func start(seconds: Int, recipeName: String? = nil, stepLabel: String? = nil, requiresPhotoCheck: Bool = false) {
         invalidateDisplayTimer()
         totalSeconds = max(0, seconds)
         remaining = TimeInterval(totalSeconds)
@@ -41,6 +42,7 @@ final class TimerService {
         hasNotifiedFinish = false
         if let name = recipeName { activityRecipeName = name }
         if let label = stepLabel { activityStepLabel = label }
+        activityRequiresPhotoCheck = requiresPhotoCheck
         scheduleNotification()
         startDisplayTimer()
         if let name = activityRecipeName {
@@ -48,7 +50,8 @@ final class TimerService {
                 recipeName: name,
                 stepLabel: activityStepLabel,
                 endDate: fire,
-                totalSeconds: totalSeconds
+                totalSeconds: totalSeconds,
+                requiresPhotoCheck: activityRequiresPhotoCheck
             )
         }
     }

@@ -21,14 +21,31 @@ struct CookingTimerAttributes: ActivityAttributes {
         /// widget reads this to decide whether to show a live countdown or a static frozen
         /// time, and whether to render the Pause vs Resume button.
         public var pausedRemaining: TimeInterval?
+        /// `true` when the step that started this timer has `requiresPhotoCheck == true`.
+        /// Set at `LiveActivityService.start(...)` time and stays constant for the life
+        /// of the activity. Drives the finish-state copy in `CookryLiveActivity`.
+        public var requiresPhotoCheck: Bool
 
         public var isPaused: Bool { pausedRemaining != nil }
 
-        public init(endDate: Date, isFinished: Bool = false, stepLabel: String? = nil, pausedRemaining: TimeInterval? = nil) {
+        public init(endDate: Date, isFinished: Bool = false, stepLabel: String? = nil, pausedRemaining: TimeInterval? = nil, requiresPhotoCheck: Bool = false) {
             self.endDate = endDate
             self.isFinished = isFinished
             self.stepLabel = stepLabel
             self.pausedRemaining = pausedRemaining
+            self.requiresPhotoCheck = requiresPhotoCheck
+        }
+
+        // Custom decoder so that old activity payloads written before `requiresPhotoCheck`
+        // was added (e.g. across an app update mid-session) decode gracefully to `false`
+        // rather than throwing on the missing key.
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            endDate           = try c.decode(Date.self,         forKey: .endDate)
+            isFinished        = try c.decode(Bool.self,         forKey: .isFinished)
+            stepLabel         = try c.decodeIfPresent(String.self,       forKey: .stepLabel)
+            pausedRemaining   = try c.decodeIfPresent(TimeInterval.self, forKey: .pausedRemaining)
+            requiresPhotoCheck = (try? c.decode(Bool.self, forKey: .requiresPhotoCheck)) ?? false
         }
     }
 

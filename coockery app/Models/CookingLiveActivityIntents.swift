@@ -45,6 +45,19 @@ final class CookingActivityCoordinator {
         pendingDonenessCheck = false
         return p
     }
+
+    // Deep-link routing — set by AppEntry.swift's onOpenURL; consumed by HomeView.task.
+    private(set) var pendingCookingDeepLink = false
+
+    func requestCookingDeepLink() {
+        pendingCookingDeepLink = true
+    }
+
+    func consumePendingCookingDeepLink() -> Bool {
+        let p = pendingCookingDeepLink
+        pendingCookingDeepLink = false
+        return p
+    }
 }
 
 /// Toggle pause/resume on the active cooking timer. Runs in the background — does

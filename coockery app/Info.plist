@@ -71,5 +71,16 @@
 	<string>Cokkery listens for simple cooking commands — "next step", "pause timer" — so you can keep your hands free while cooking. All speech recognition happens on your device.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Cokkery adds a reminder to your calendar when you plan a dinner, so you know when to start cooking. Cokkery never reads your existing calendar events.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.cokkery.cooking</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>cokkery</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
