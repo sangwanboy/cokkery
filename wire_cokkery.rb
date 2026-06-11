@@ -276,3 +276,15 @@ remove_file(shared_views_dead, 'LoadingShimmer.swift', app)
 
 proj.save
 puts 'WP-DEAD1 saved.'
+
+# ---- PA1: Pantry photo add ----
+viewmodels_grp = root_group['ViewModels']
+ensure_file(viewmodels_grp, 'PantryPhotoViewModel.swift', app, :source)
+
+pantry_grp = root_group['Views']['Pantry']
+ensure_file(pantry_grp, 'PantryDraftReviewSheet.swift', app, :source)
+
+ensure_file(tests_grp, 'PantryPhotoTests.swift', test, :source)
+
+proj.save
+puts 'PA1 saved.'

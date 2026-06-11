@@ -15,6 +15,12 @@ struct PantryView: View {
     @State private var editingItem: PantryItem? = nil
     @State private var shoppingStore = ShoppingStore.shared
 
+    // PA1: pantry camera-add state
+    @State private var showCameraCapture = false
+    @State private var draftIngredients: [IngredientDTO] = []
+    @State private var showDraftReview = false
+    @State private var pantryPhotoVM = PantryPhotoViewModel()
+
     // "Add from last capture" seeds from WP8's UserDefaults buffer
     private var lastCaptureItems: [PantryItem] {
         guard let data = UserDefaults.standard.data(forKey: "HomeViewModel.detectedIngredients"),
@@ -89,6 +95,7 @@ struct PantryView: View {
             }
             .navigationTitle("Pantry")
             .onAppear {
+                pantryPhotoVM.env = env
                 Task {
                     await NotificationService.shared.schedulePantryExpiryWarnings(items: activeItems)
                 }
@@ -96,6 +103,34 @@ struct PantryView: View {
             .onChange(of: activeItems.count) { _, _ in
                 Task {
                     await NotificationService.shared.schedulePantryExpiryWarnings(items: activeItems)
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if pantryPhotoVM.offlineBannerVisible {
+                    HStack(spacing: 10) {
+                        Image(systemName: "wifi.slash")
+                            .foregroundStyle(AppColor.textMuted)
+                        Text("You're offline — camera add requires a connection.")
+                            .font(AppFont.text(13, weight: .regular))
+                            .foregroundStyle(AppColor.textPrimary)
+                        Spacer()
+                        Button {
+                            pantryPhotoVM.offlineBannerVisible = false
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(AppColor.textMuted)
+                        }
+                        .accessibilityLabel("Dismiss offline notice")
+                    }
+                    .padding(.horizontal, AppSpacing.edge)
+                    .padding(.vertical, 10)
+                    .background(AppColor.backgroundElevated.ignoresSafeArea(edges: .top))
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(AppColor.hairline).frame(height: 0.5)
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .animation(.easeOut(duration: 0.2), value: pantryPhotoVM.offlineBannerVisible)
                 }
             }
             .toolbar {
@@ -130,6 +165,21 @@ struct PantryView: View {
                     }
                     .accessibilityLabel("Add pantry item")
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        guard ConnectivityMonitor.shared.isOnline else {
+                            pantryPhotoVM.offlineBannerVisible = true
+                            return
+                        }
+                        showCameraCapture = true
+                    } label: {
+                        Image(systemName: "camera")
+                    }
+                    .disabled(!ConnectivityMonitor.shared.isOnline)
+                    .accessibilityLabel(ConnectivityMonitor.shared.isOnline
+                        ? "Add pantry items from photo"
+                        : "Camera unavailable — you're offline")
+                }
             }
             .sheet(isPresented: $showAddSheet) {
                 PantryAddItemSheet(editingItem: nil) { newItem in
@@ -142,6 +192,42 @@ struct PantryView: View {
                     // updated is the same @Model instance mutated in-place — save only
                     save(context)
                 }
+            }
+            .fullScreenCover(isPresented: $showCameraCapture) {
+                IngredientCaptureView(
+                    onCapture: { imageData in
+                        showCameraCapture = false
+                        Task {
+                            let detected = await pantryPhotoVM.analyze(
+                                imageData: imageData,
+                                activeItems: activeItems
+                            )
+                            if !detected.isEmpty {
+                                draftIngredients = detected
+                                showDraftReview = true
+                            }
+                        }
+                    },
+                    onCancel: {
+                        showCameraCapture = false
+                    },
+                    promptText: "Point at your groceries or fridge",
+                    hideDishField: true
+                )
+            }
+            .sheet(isPresented: $showDraftReview) {
+                PantryDraftReviewSheet(
+                    isAnalyzing: pantryPhotoVM.isAnalyzing,
+                    drafts: pantryPhotoVM.draftItems,
+                    onConfirm: { confirmed in
+                        insertDrafts(confirmed)
+                        showDraftReview = false
+                    },
+                    onCancel: {
+                        showDraftReview = false
+                    }
+                )
+                .presentationDetents([.large])
             }
         }
     }
@@ -213,5 +299,22 @@ struct PantryView: View {
             context.insert(draft)
         }
         save(context)
+    }
+
+    // PA1: insert confirmed draft items from camera detection
+    private func insertDrafts(_ items: [PantryDraftItem]) {
+        for draft in items where draft.included {
+            let newItem = PantryItem(
+                name: draft.name,
+                category: draft.category,
+                estimatedShelfLifeDays: draft.shelfLifeDays,
+                source: .capture
+            )
+            context.insert(newItem)
+        }
+        save(context)
+        Task {
+            await NotificationService.shared.schedulePantryExpiryWarnings(items: activeItems)
+        }
     }
 }
