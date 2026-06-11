@@ -282,6 +282,7 @@ struct HomeView: View {
     /// Route to the active CookingSession, if one exists.
     /// Called from the `cokkery://cooking` deep-link handler (onOpenURL in AppEntry.swift).
     private func openActiveCookingSession() {
+        guard activeSession == nil else { return }
         guard let session = activeSessions.first else { return }
         let recipeID = session.recipeID
         let descriptor = FetchDescriptor<Recipe>(
