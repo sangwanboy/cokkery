@@ -175,4 +175,3 @@ enum CokkerySchemaV3: VersionedSchema {
     }
 }
 
-// enum CokkerySchemaV4: VersionedSchema { ... }   // C1 fills this below (in CokkerySchemaV4.swift)

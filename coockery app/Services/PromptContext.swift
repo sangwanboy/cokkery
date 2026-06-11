@@ -15,6 +15,4 @@ struct PromptContext {
     /// list can gently vary from tonight's plan. Small, optional, ≤20 words.
     /// Example: "The user has already planned Chicken Tikka Masala for tonight."
     var planningClause: String?
-
-    static let empty = PromptContext()
 }

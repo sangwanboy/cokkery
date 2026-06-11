@@ -10,16 +10,12 @@ enum GeminiModel: String {
 enum GeminiAPIError: LocalizedError {
     case noServiceAccount
     case noProjectID
-    case http(status: Int, body: String)
-    case parsing(String)
     case missingImageInResponse
 
     var errorDescription: String? {
         switch self {
         case .noServiceAccount: return "Add your Vertex AI service account JSON in Profile."
         case .noProjectID: return "Service account JSON is missing project_id."
-        case .http(let s, let body): return "Vertex AI \(s): \(body.prefix(160))"
-        case .parsing(let m): return "Couldn't parse the AI response — \(m)"
         case .missingImageInResponse: return "Model didn't return an image."
         }
     }

@@ -6,9 +6,8 @@ import SwiftUI
 ///
 /// Category governs shelf-life defaults and grouping in the Pantry UI.
 /// Source records how the item entered the pantry (manual add, camera bulk-add,
-/// or depletion-triggered restock). The `restockRequested` flag is set by C3's
-/// post-cook depletion flow so Track D can seed a shopping list later — no
-/// shopping UI ships in Track C.
+/// or depletion-triggered restock). The `restockRequested` flag is set by the
+/// post-cook depletion flow to seed the shopping list.
 @Model
 final class PantryItem {
     var id: UUID
@@ -112,7 +111,7 @@ enum PantryCategory: String, CaseIterable, Codable {
 enum PantryItemSource: String, Codable {
     case manual          // user typed name in the add sheet
     case capture         // added via camera bulk-add (C3)
-    case depletionRestock  // restockRequested=true after post-cook depletion (C3 → Track D)
+    case depletionRestock  // restockRequested=true after post-cook depletion
 }
 
 // MARK: - Aging Tier (C2)

@@ -57,19 +57,15 @@ struct RecipeChatReply {
 }
 
 enum AIClientError: LocalizedError {
-    case missingAPIKey
     case invalidResponse
     case httpError(status: Int, body: String)
     case parsing(String)
-    case network(Error)
 
     var errorDescription: String? {
         switch self {
-        case .missingAPIKey: return "Add your service-account credentials in Profile to use the AI assistant."
         case .invalidResponse: return "I couldn't understand the AI response. Try again."
         case .httpError(let status, _): return "Server returned \(status)."
         case .parsing(let detail): return "Couldn't parse the AI response — \(detail)"
-        case .network(let err): return err.localizedDescription
         }
     }
 }

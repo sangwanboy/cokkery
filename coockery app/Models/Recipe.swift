@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-enum RecipeDifficulty: String, Codable, CaseIterable {
+enum RecipeDifficulty: String, Codable {
     case easy, medium, hard
     var label: String { rawValue.capitalized }
 }
@@ -28,9 +28,6 @@ final class Recipe {
         get { RecipeDifficulty(rawValue: difficultyRaw) ?? .easy }
         set { difficultyRaw = newValue.rawValue }
     }
-
-    var matchCount: Int { matchedIngredients.count }
-    var totalIngredientCount: Int { matchedIngredients.count + missingIngredients.count }
 
     init(
         id: UUID = UUID(),

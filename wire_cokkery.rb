@@ -248,3 +248,14 @@ ensure_file(models_grp, 'StoredChatMessage.swift', app, :source)
 
 proj.save
 puts 'Saved.'
+
+# ---- WP-DEAD1: Remove adversarially-verified dead files (2026-06-11) ----
+# ChatMessage.swift — comment-only tombstone; live type is CokkerySchemaV1.ChatMessage
+models_grp_dead = root_group['Models']
+remove_file(models_grp_dead, 'ChatMessage.swift', app)
+# LoadingShimmer.swift — zero callers outside the file itself
+shared_views_dead = root_group['Views']['Shared']
+remove_file(shared_views_dead, 'LoadingShimmer.swift', app)
+
+proj.save
+puts 'WP-DEAD1 saved.'

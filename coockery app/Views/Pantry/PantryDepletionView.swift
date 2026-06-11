@@ -3,7 +3,7 @@ import SwiftData
 
 /// Compact post-cook checklist shown after CompletionView's rating gesture.
 /// Lets the user mark which pantry items were used in one tap.
-/// Depleted-with-restock items set restockRequested = true for Track D.
+/// Depleted-with-restock items set restockRequested = true to seed the shopping list.
 struct PantryDepletionView: View {
     let recipe: RecipeDTO
     let matchedItems: [PantryItem]   // pre-computed by PantryService.matchedPantryItems

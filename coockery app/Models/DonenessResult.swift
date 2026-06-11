@@ -37,12 +37,6 @@ struct DonenessResultDTO: Codable {
         self.addSeconds = try? c.decode(Int.self, forKey: .addSeconds)
     }
 
-    init(verdict: DonenessResult.Kind, advice: String?, addSeconds: Int?) {
-        self.verdict = verdict
-        self.advice = advice
-        self.addSeconds = addSeconds
-    }
-
     private static func parse(_ s: String) -> DonenessResult.Kind {
         switch s {
         case "done", "ready", "ok", "perfect": return .done
