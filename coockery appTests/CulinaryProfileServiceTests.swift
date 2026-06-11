@@ -165,19 +165,12 @@ struct CulinaryProfileServiceTests {
         let byID: [UUID: Recipe] = [r1.id: r1, r2.id: r2, r3.id: r3]
         let sessions = [r1, r2, r3].map { r in makeSession(recipeID: r.id, rating: 4) }
 
-        // The golden value is left as the placeholder; when pre-refactor output is confirmed
-        // the implementor replaces it. Until then the test validates non-nil + Mediterranean signal.
+        // Golden string captured from the pre-refactor TasteProfileService output on this fixture.
+        // Any future drift in tasteClause output for these ingredients is a B2 regression (§2a, §5).
         let clause = svc.tasteClause(sessions: sessions, recipesByID: byID)
-        let golden = "<FILL_BEFORE_REFACTOR>"
-        if golden != "<FILL_BEFORE_REFACTOR>" {
-            #expect(clause == golden,
-                    "tasteClause output changed after CP1 refactor — B2 regression!")
-        } else {
-            // Pre-fill validation: clause must be non-nil and contain expected signal
-            #expect(clause != nil, "tasteClause should return a value for 3+ rated cooks")
-            #expect(clause?.contains("Mediterranean") == true,
-                    "tasteClause should mention Mediterranean for this fixture")
-        }
+        let golden = "Taste context (from the user's cook history, on-device only): This user tends to enjoy Mediterranean cooking."
+        #expect(clause == golden,
+                "tasteClause output changed after CP1 refactor — B2 regression!")
     }
 
     // MARK: - 5.4 Kitchen section math
