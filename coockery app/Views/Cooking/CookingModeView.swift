@@ -37,6 +37,11 @@ struct CookingModeView: View {
                         let model = CookingViewModel(recipe: recipe, env: env)
                         vm = model
                         persistOrResumeSession()
+                        // Wire the chat transcript persistence once the session is established.
+                        if let sid = session?.id {
+                            model.chat.configure(sessionID: sid, modelContext: context)
+                            model.chat.loadTranscript()
+                        }
                         // The "Check in" Live Activity intent may have fired before the view
                         // was on screen (cold-launch from Lock Screen). Consume any queued
                         // request so the doneness sheet opens immediately.

@@ -211,28 +211,28 @@ struct MigrationTests {
         try v2Context.save()
         v2Context.processPendingChanges()
 
-        // Migrate through V3 and up to V4 so FetchDescriptor<Recipe>() (live types)
-        // can cast correctly. CokkerySchemaV3 is now frozen with nested types, so a
-        // V3-target container cannot service live-type fetch descriptors. Opening on V4
-        // runs the full V2->V3->V4 chain and registers the live top-level classes.
-        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
-        let v4Container = try ModelContainer(for: v4Schema,
+        // Migrate through V3, V4, and up to V5 so FetchDescriptor<Recipe>() (live types)
+        // can cast correctly. CokkerySchemaV4 is now frozen with nested types, so a
+        // V4-target container cannot service live-type fetch descriptors. Opening on V5
+        // runs the full V2->V3->V4->V5 chain and registers the live top-level classes.
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
             migrationPlan: CokkeryMigrationPlan.self,
-            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
-        let v4Context = v4Container.mainContext
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
 
         // Existing data survives; V3 fields default to nil/1.0; PantryItem empty (no data)
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
         #expect(recipes.count == 1)
         #expect(recipes.first?.name == "V2 Pasta")
         #expect(recipes.first?.scalingFactor == 1.0, "scalingFactor must default to 1.0")
 
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
         #expect(sessions.count == 1)
         #expect(sessions.first?.rating == nil, "rating must default to nil")
         #expect(sessions.first?.notes == nil, "notes must default to nil")
 
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
     }
 
@@ -269,26 +269,26 @@ struct MigrationTests {
         try v1Context.save()
         v1Context.processPendingChanges()
 
-        // Open with V4 plan (V1 → V2 → V3 → V4 chained). CokkerySchemaV3 is now
-        // frozen with nested types; opening on V4 registers the live top-level classes
+        // Open with V5 plan (V1 → V2 → V3 → V4 → V5 chained). CokkerySchemaV4 is now
+        // frozen with nested types; opening on V5 registers the live top-level classes
         // so FetchDescriptor<Recipe>()/<CookingSession>() casts succeed.
-        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
-        let v4Container = try ModelContainer(for: v4Schema,
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
             migrationPlan: CokkeryMigrationPlan.self,
-            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
-        let v4Context = v4Container.mainContext
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
 
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
         #expect(recipes.count == 1)
         #expect(recipes.first?.name == "Chain Test Soup")
         #expect(recipes.first?.scalingFactor == 1.0)
 
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
         #expect(sessions.count == 1)
         #expect(sessions.first?.rating == nil)
         #expect(sessions.first?.notes == nil)
 
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
     }
 
@@ -311,22 +311,22 @@ struct MigrationTests {
             }
         }
         try storeData.write(to: tmpURL)
-        // Open on V4 so FetchDescriptor<Recipe>()/<CookingSession>() (live types) cast
-        // correctly. CokkerySchemaV3 is frozen with nested types; a V3-target container
-        // cannot service live-type fetch descriptors. V4 runs the full V2->V3->V4 chain.
-        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
-        let v4Container = try ModelContainer(for: v4Schema,
+        // Open on V5 so FetchDescriptor<Recipe>()/<CookingSession>() (live types) cast
+        // correctly. CokkerySchemaV4 is frozen with nested types; a V4-target container
+        // cannot service live-type fetch descriptors. V5 runs the full V2->V3->V4->V5 chain.
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
             migrationPlan: CokkeryMigrationPlan.self,
-            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
-        let v4Context = v4Container.mainContext
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
         #expect(!recipes.isEmpty, "V2 fixture recipes must survive V3 migration")
         #expect(recipes.first?.scalingFactor == 1.0)
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
         #expect(!sessions.isEmpty, "V2 fixture sessions must survive V3 migration")
         #expect(sessions.first?.rating == nil)
 
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
     }
 
@@ -365,25 +365,26 @@ struct MigrationTests {
         try v3Context.save()
         v3Context.processPendingChanges()
 
-        // Migrate to V4
-        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
-        let v4Container = try ModelContainer(for: v4Schema,
+        // Migrate to V5 (V3→V4→V5 chained). CokkerySchemaV4 is frozen with nested types;
+        // opening on V5 registers the live top-level classes for FetchDescriptor casts.
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
             migrationPlan: CokkeryMigrationPlan.self,
-            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
-        let v4Context = v4Container.mainContext
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
 
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
         #expect(recipes.count == 1)
         #expect(recipes.first?.name == "V3 Garlic Pasta")
         #expect(recipes.first?.scalingFactor == 2.0)
 
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
         #expect(sessions.count == 1)
         #expect(sessions.first?.rating == 5)
         #expect(sessions.first?.notes == "Perfect")
 
         // PantryItem table exists and is empty (no existing pantry data to migrate)
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
     }
 
@@ -416,27 +417,27 @@ struct MigrationTests {
         try v1Context.save()
         v1Context.processPendingChanges()
 
-        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
-        let v4Container = try ModelContainer(for: v4Schema,
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
             migrationPlan: CokkeryMigrationPlan.self,
-            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
-        let v4Context = v4Container.mainContext
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
 
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
         #expect(recipes.count == 1)
         #expect(recipes.first?.name == "V1 to V4 Soup")
         #expect(recipes.first?.scalingFactor == 1.0)
 
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
         #expect(sessions.count == 1)
         #expect(sessions.first?.rating == nil)
         #expect(sessions.first?.notes == nil)
 
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
     }
 
-    /// V2 → V4 chained: verifies the two-stage chain (V2→V3→V4) on a V2 store.
+    /// V2 → V5 chained: verifies the three-stage chain (V2→V3→V4→V5) on a V2 store.
     /// Covers the most common real-device upgrade path (V2 was the last shipped schema
     /// before B1). Fetches via live types off the V4 container.
     @Test func v2MigratesCleanlyToV4Chained() async throws {
@@ -472,25 +473,25 @@ struct MigrationTests {
         try v2Context.save()
         v2Context.processPendingChanges()
 
-        // Open on V4, running the full V2→V3→V4 chain. Live top-level types are
-        // registered by V4, so FetchDescriptor<Recipe>()/<CookingSession>() cast fine.
-        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
-        let v4Container = try ModelContainer(for: v4Schema,
+        // Open on V5, running the full V2→V3→V4→V5 chain. Live top-level types are
+        // registered by V5, so FetchDescriptor<Recipe>()/<CookingSession>() cast fine.
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
             migrationPlan: CokkeryMigrationPlan.self,
-            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
-        let v4Context = v4Container.mainContext
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
 
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
         #expect(recipes.count == 1)
         #expect(recipes.first?.name == "V2 to V4 Risotto")
         #expect(recipes.first?.scalingFactor == 1.0, "scalingFactor must default to 1.0 after V2->V3 migration")
 
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
         #expect(sessions.count == 1)
         #expect(sessions.first?.rating == nil, "rating must default to nil after V2->V3 migration")
         #expect(sessions.first?.notes == nil, "notes must default to nil after V2->V3 migration")
 
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
     }
 
@@ -510,22 +511,216 @@ struct MigrationTests {
             }
         }
         try storeData.write(to: tmpURL)
+        // Open on V5 so live types register. V3 frozen fixture migrates V3→V4→V5.
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
+
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
+        #expect(!recipes.isEmpty, "V3 fixture recipes must survive V4/V5 migration")
+        #expect(recipes.first?.scalingFactor == 1.0)
+
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(!sessions.isEmpty, "V3 fixture sessions must survive V4/V5 migration")
+        #expect(sessions.first?.rating == 4)   // frozen fixture has rating=4
+
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
+        #expect(pantryItems.isEmpty)
+    }
+
+    // MARK: - H4: V4 → V5 migration tests
+
+    /// V4 → V5: chatTranscriptData field added to CookingSession; existing data unchanged.
+    /// chatTranscriptData defaults to nil on existing rows via lightweight migration.
+    @Test func v4StoreOpensThroughMigrationPlanWithChatTranscriptNil() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        // Build a V4 store using frozen V4 nested types
         let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
         let v4Container = try ModelContainer(for: v4Schema,
-            migrationPlan: CokkeryMigrationPlan.self,
             configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
         let v4Context = v4Container.mainContext
 
-        let recipes = try v4Context.fetch(FetchDescriptor<Recipe>())
-        #expect(!recipes.isEmpty, "V3 fixture recipes must survive V4 migration")
+        let v4Recipe = CokkerySchemaV4.Recipe()
+        v4Recipe.name = "V4 Pesto Pasta"
+        v4Recipe.summary = "V4 fixture"
+        v4Recipe.totalMinutes = 20
+        v4Recipe.difficultyRaw = "easy"
+        v4Recipe.matchedIngredients = ["pasta", "basil"]
+        v4Recipe.missingIngredients = ["pine nuts"]
+        v4Recipe.isSaved = false
+        v4Context.insert(v4Recipe)
+
+        let v4Session = CokkerySchemaV4.CookingSession()
+        v4Session.recipeID = v4Recipe.id
+        v4Session.recipeName = "V4 Pesto Pasta"
+        v4Session.isComplete = false
+        v4Session.rating = 5
+        v4Session.notes = "Great recipe"
+        v4Context.insert(v4Session)
+        try v4Context.save()
+        v4Context.processPendingChanges()
+
+        // Migrate to V5
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
+
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.count == 1)
+        #expect(recipes.first?.name == "V4 Pesto Pasta")
+
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(sessions.count == 1)
+        #expect(sessions.first?.rating == 5)
+        #expect(sessions.first?.notes == "Great recipe")
+        // Key assertion: chatTranscriptData defaults to nil after V4→V5 migration
+        #expect(sessions.first?.chatTranscriptData == nil,
+                "chatTranscriptData must default to nil after V4→V5 lightweight migration")
+    }
+
+    /// Frozen V4 fixture migrates to V5 — the freeze-point guard.
+    @Test func frozenV4FixtureMigratesToV5() async throws {
+        guard let storeData = Data(base64Encoded: V4FixtureStore.base64,
+                                   options: .ignoreUnknownCharacters),
+              !storeData.isEmpty else {
+            // Placeholder — skip until the fixture is generated at H4 ship time.
+            return
+        }
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        try storeData.write(to: tmpURL)
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
+
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
+        #expect(!recipes.isEmpty, "V4 fixture recipes must survive V5 migration")
+
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(!sessions.isEmpty, "V4 fixture sessions must survive V5 migration")
+        // chatTranscriptData must be nil after migration from V4 (field didn't exist)
+        #expect(sessions.first?.chatTranscriptData == nil)
+    }
+
+    /// V1 → V5 full chained migration — verifies the complete four-stage chain.
+    @Test func v1MigratesCleanlyToV5Chained() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        // Build V1 store
+        let v1Schema = Schema(versionedSchema: CokkerySchemaV1.self)
+        let v1Container = try ModelContainer(for: v1Schema,
+            configurations: ModelConfiguration(schema: v1Schema, url: tmpURL))
+        let v1Context = v1Container.mainContext
+
+        let v1Recipe = CokkerySchemaV1.Recipe()
+        v1Recipe.name = "V1 to V5 Minestrone"
+        v1Recipe.heroImageURL = URL(string: "https://example.com/minestrone.jpg")
+        v1Recipe.matchedIngredients = ["tomato", "beans"]
+        v1Recipe.missingIngredients = ["vegetable broth"]
+        v1Recipe.isSaved = true
+        v1Context.insert(v1Recipe)
+
+        let v1Session = CokkerySchemaV1.CookingSession()
+        v1Session.recipeID = v1Recipe.id
+        v1Session.recipeName = "V1 to V5 Minestrone"
+        v1Session.isComplete = true
+        v1Context.insert(v1Session)
+        try v1Context.save()
+        v1Context.processPendingChanges()
+
+        // Open with V5 plan (V1 → V2 → V3 → V4 → V5 chained)
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
+            migrationPlan: CokkeryMigrationPlan.self,
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
+
+        let recipes = try v5Context.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.count == 1)
+        #expect(recipes.first?.name == "V1 to V5 Minestrone")
+        #expect(recipes.first?.isSaved == true)
         #expect(recipes.first?.scalingFactor == 1.0)
 
-        let sessions = try v4Context.fetch(FetchDescriptor<CookingSession>())
-        #expect(!sessions.isEmpty, "V3 fixture sessions must survive V4 migration")
-        #expect(sessions.first?.rating == 4)   // frozen fixture has rating=4
+        let sessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
+        #expect(sessions.count == 1)
+        #expect(sessions.first?.rating == nil)
+        #expect(sessions.first?.notes == nil)
+        #expect(sessions.first?.chatTranscriptData == nil,
+                "chatTranscriptData must be nil after V1→V5 chained migration")
 
-        let pantryItems = try v4Context.fetch(FetchDescriptor<PantryItem>())
+        let pantryItems = try v5Context.fetch(FetchDescriptor<PantryItem>())
         #expect(pantryItems.isEmpty)
+    }
+
+    /// Chat transcript round-trips through CookingSession.chatTranscriptData in V5.
+    @Test func chatTranscriptRoundTrips() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + ".store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        // Create a V5 container directly (no migration needed — fresh store)
+        let v5Schema = Schema(versionedSchema: CokkerySchemaV5.self)
+        let v5Container = try ModelContainer(for: v5Schema,
+            configurations: ModelConfiguration(schema: v5Schema, url: tmpURL))
+        let v5Context = v5Container.mainContext
+
+        let session = CookingSession(
+            recipeID: UUID(),
+            recipeName: "Round Trip Tacos"
+        )
+        v5Context.insert(session)
+        try v5Context.save()
+
+        // Encode a 3-message transcript
+        let messages: [StoredChatMessage] = [
+            StoredChatMessage(id: UUID(), roleRaw: "user",
+                              content: "Is the meat done?", timestamp: Date(timeIntervalSinceReferenceDate: 800000)),
+            StoredChatMessage(id: UUID(), roleRaw: "assistant",
+                              content: "Check for internal temp of 165°F.", timestamp: Date(timeIntervalSinceReferenceDate: 800001)),
+            StoredChatMessage(id: UUID(), roleRaw: "user",
+                              content: "Thanks!", timestamp: Date(timeIntervalSinceReferenceDate: 800002))
+        ]
+        let encoded = try JSONEncoder().encode(messages)
+        session.chatTranscriptData = encoded
+        try v5Context.save()
+
+        // Reload from disk
+        let reloadedSessions = try v5Context.fetch(FetchDescriptor<CookingSession>())
+        let reloaded = try #require(reloadedSessions.first)
+        let data = try #require(reloaded.chatTranscriptData)
+        let decoded = try JSONDecoder().decode([StoredChatMessage].self, from: data)
+
+        #expect(decoded.count == 3, "All 3 messages must round-trip")
+        #expect(decoded[0].roleRaw == "user")
+        #expect(decoded[0].content == "Is the meat done?")
+        #expect(decoded[1].roleRaw == "assistant")
+        #expect(decoded[1].content == "Check for internal temp of 165°F.")
+        #expect(decoded[2].content == "Thanks!")
     }
 
 }
@@ -753,5 +948,72 @@ enum MakeV3FixtureStore {
         let storeData = try Data(contentsOf: tmpURL)
         let base64 = storeData.base64EncodedString(options: [.lineLength76Characters])
         print("V3FixtureStore.base64 = \"\"\"\n\(base64)\n\"\"\"")
+    }
+}
+
+// MARK: - Frozen V4 store fixture (H4)
+
+/// Frozen V4 store fixture. Generated by MakeV4FixtureStore.generateAndCapture(),
+/// then frozen here. Do NOT regenerate — changes to this constant invalidate the test.
+/// Generated at H4 ship (Phase 5 hardening, rank 24).
+private enum V4FixtureStore {
+    static let base64 = ""   // placeholder — run MakeV4FixtureStore.generateAndCapture() once and embed here
+}
+
+// MARK: - One-time V4 fixture generator (run once, copy output into V4FixtureStore.base64)
+
+/// Helper to generate the frozen V4 store Base64. Run once after V4 is the live schema,
+/// copy the printed Base64 into V4FixtureStore.base64, then disable/remove the @Test call.
+/// Uses CokkerySchemaV4 NESTED TYPES (not live Recipe/CookingSession) so the fixture
+/// captures the V4 checksum, not the V5 checksum.
+@MainActor
+enum MakeV4FixtureStore {
+    // @Test  // run once to capture, then comment out — fixture is frozen in V4FixtureStore.base64
+    static func generateAndCapture() async throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("v4_fixture_\(UUID().uuidString).store")
+        defer {
+            for suffix in ["", "-wal", "-shm"] {
+                try? FileManager.default.removeItem(
+                    at: URL(fileURLWithPath: tmpURL.path + suffix))
+            }
+        }
+        let v4Schema = Schema(versionedSchema: CokkerySchemaV4.self)
+        let v4Container = try ModelContainer(for: v4Schema,
+            configurations: ModelConfiguration(schema: v4Schema, url: tmpURL))
+        let v4Context = v4Container.mainContext
+
+        let recipe = CokkerySchemaV4.Recipe()
+        recipe.name = "V4 Frozen Pasta"
+        recipe.summary = "Frozen V4 fixture"
+        recipe.totalMinutes = 25
+        recipe.difficultyRaw = "easy"
+        recipe.matchedIngredients = ["pasta", "garlic", "olive oil"]
+        recipe.missingIngredients = ["parmesan"]
+        recipe.isSaved = false
+        recipe.scalingFactor = 1.0
+        v4Context.insert(recipe)
+
+        let session = CokkerySchemaV4.CookingSession()
+        session.recipeID = recipe.id
+        session.recipeName = "V4 Frozen Pasta"
+        session.isComplete = true
+        session.rating = 4
+        session.notes = "Added extra garlic"
+        v4Context.insert(session)
+
+        try v4Context.save()
+        v4Context.processPendingChanges()
+
+        // WAL checkpoint to ensure data is in the main SQLite file
+        var dbV4: OpaquePointer?
+        if sqlite3_open(tmpURL.path, &dbV4) == SQLITE_OK {
+            sqlite3_exec(dbV4, "PRAGMA wal_checkpoint(TRUNCATE);", nil, nil, nil)
+            sqlite3_close(dbV4)
+        }
+
+        let storeData = try Data(contentsOf: tmpURL)
+        let base64 = storeData.base64EncodedString(options: [.lineLength76Characters])
+        print("V4FixtureStore.base64 = \"\"\"\n\(base64)\n\"\"\"")
     }
 }

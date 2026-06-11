@@ -19,6 +19,11 @@ final class CookingSession {
     /// User-supplied text; must pass through StringSanitizer before any prompt injection.
     var notes: String?
 
+    /// Compact JSON blob of the last 50 in-cooking chat messages for this session.
+    /// Encoded as [StoredChatMessage] via JSONEncoder. nil = no chat in this session.
+    /// Must pass through StringSanitizer if user text is re-injected into prompts.
+    var chatTranscriptData: Data?
+
     init(
         id: UUID = UUID(),
         recipeID: UUID,
@@ -28,7 +33,8 @@ final class CookingSession {
         currentStepIndex: Int = 0,
         isComplete: Bool = false,
         rating: Int? = nil,
-        notes: String? = nil
+        notes: String? = nil,
+        chatTranscriptData: Data? = nil
     ) {
         self.id = id
         self.recipeID = recipeID
@@ -39,6 +45,7 @@ final class CookingSession {
         self.isComplete = isComplete
         self.rating = rating
         self.notes = notes
+        self.chatTranscriptData = chatTranscriptData
     }
 
     /// Computed-only status — no stored field, no migration.

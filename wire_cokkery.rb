@@ -238,5 +238,13 @@ ensure_file(shared_views, 'OnDeviceBadge.swift', app, :source)
 ensure_file(shared_views, 'PrivacyExplainerSheet.swift', app, :source)
 ensure_file(tests_grp, 'TrustLayerTests.swift', test, :source)
 
+# ---- H4: Persist in-cooking chat (V4→V5 schema migration) ----
+# Schema V5
+ensure_file(schema_grp, 'CokkerySchemaV5.swift', app, :source)
+
+# StoredChatMessage model
+models_grp = root_group['Models']
+ensure_file(models_grp, 'StoredChatMessage.swift', app, :source)
+
 proj.save
 puts 'Saved.'
