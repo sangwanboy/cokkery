@@ -252,6 +252,20 @@ ensure_file(tests_grp, 'LiveActivityLA1Tests.swift', test, :source)
 proj.save
 puts 'Saved.'
 
+# ---- CP1: Visible Culinary Profile ----
+models_grp  = root_group['Models']
+services    = root_group['Services']
+profile_views = ensure_group(root_group['Views'], 'Profile')
+
+ensure_file(models_grp,    'CulinaryProfile.swift',        app,  :source)
+ensure_file(services,      'CulinaryProfileService.swift', app,  :source)
+ensure_file(services,      'CulinaryProseService.swift',   app,  :source)
+ensure_file(profile_views, 'CulinaryProfileView.swift',    app,  :source)
+ensure_file(tests_grp,     'CulinaryProfileServiceTests.swift', test, :source)
+
+proj.save
+puts 'CP1 saved.'
+
 # ---- WP-DEAD1: Remove adversarially-verified dead files (2026-06-11) ----
 # ChatMessage.swift — comment-only tombstone; live type is CokkerySchemaV1.ChatMessage
 models_grp_dead = root_group['Models']

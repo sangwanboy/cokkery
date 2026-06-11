@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct ProfileView: View {
     @Environment(AppEnvironment.self) private var env
@@ -14,6 +15,15 @@ struct ProfileView: View {
     @State private var voice = VoiceControlService.shared
     @State private var showPrivacyExplainer = false
 
+    // CP1: Culinary profile queries
+    @Query(sort: \CookingSession.startedAt, order: .reverse) private var allSessions: [CookingSession]
+    @Query private var allRecipes: [Recipe]
+    @Query(filter: #Predicate<PantryItem> { !$0.isDepleted }, sort: \PantryItem.addedAt, order: .forward)
+    private var allPantryItems: [PantryItem]
+
+    @State private var culinaryProfile: CulinaryProfile? = nil
+    @State private var culinaryProse: String = ""
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -24,6 +34,7 @@ struct ProfileView: View {
                         .kerning(-0.8)
                         .padding(.top, 12)
 
+                    culinaryProfileCard
                     cookHistoryCard
                     vertexCard
                     usageCard
@@ -47,6 +58,62 @@ struct ProfileView: View {
                 dinnerReminderOn = await NotificationService.shared.isDinnerReminderScheduled()
             }
         }
+    }
+
+    // MARK: - CP1: Culinary profile card
+
+    private var culinaryProfileCard: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            Text("Your culinary profile")
+                .font(AppFont.headline)
+                .foregroundStyle(AppColor.textPrimary)
+
+            // Prose portrait
+            if !culinaryProse.isEmpty {
+                Text(culinaryProse)
+                    .font(AppFont.text(15, weight: .regular))
+                    .foregroundStyle(AppColor.textBody)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                // Below-gate placeholder
+                Text("Rate a few cooks to unlock your taste profile.")
+                    .font(AppFont.text(15, weight: .regular))
+                    .foregroundStyle(AppColor.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            // NavigationLink to full detail
+            if let profile = culinaryProfile {
+                NavigationLink(destination: CulinaryProfileView(profile: profile)) {
+                    HStack {
+                        Text("See full profile")
+                            .font(AppFont.text(14, weight: .medium))
+                            .foregroundStyle(AppColor.accent)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(AppColor.textMuted)
+                    }
+                }
+                .accessibilityLabel("See full culinary profile")
+            }
+        }
+        .cardStyle(padding: 16)
+        .task(id: allSessions.count + allPantryItems.count) {
+            await refreshProfile()
+        }
+    }
+
+    @MainActor
+    private func refreshProfile() async {
+        let byID = Dictionary(uniqueKeysWithValues: allRecipes.map { ($0.id, $0) })
+        let profile = CulinaryProfileService.shared.build(
+            sessions: allSessions,
+            recipesByID: byID,
+            pantryItems: allPantryItems
+        )
+        culinaryProfile = profile
+        culinaryProse = await CulinaryProseService.shared.prose(for: profile)
     }
 
     /// Cook history navigation — replaces the History tab (C1).
